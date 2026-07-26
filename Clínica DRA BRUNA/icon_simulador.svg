@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#1a5f8a"/>
+  <rect x="40" y="40" width="432" height="432" rx="60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="4"/>
+  <!-- gráfico de barras -->
+  <rect x="80"  y="300" width="70" height="140" rx="8" fill="rgba(255,255,255,0.5)"/>
+  <rect x="175" y="220" width="70" height="220" rx="8" fill="rgba(255,255,255,0.7)"/>
+  <rect x="270" y="160" width="70" height="280" rx="8" fill="rgba(255,255,255,0.85)"/>
+  <rect x="365" y="100" width="70" height="340" rx="8" fill="white"/>
+  <!-- linha de tendência -->
+  <polyline points="115,290 210,210 305,150 400,90" fill="none" stroke="#7fffd4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- círculos nos pontos -->
+  <circle cx="115" cy="290" r="10" fill="#7fffd4"/>
+  <circle cx="210" cy="210" r="10" fill="#7fffd4"/>
+  <circle cx="305" cy="150" r="10" fill="#7fffd4"/>
+  <circle cx="400" cy="90"  r="10" fill="#7fffd4"/>
+  <!-- texto BPO -->
+  <text x="256" y="490" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-family="Arial Black, Arial" font-weight="900" font-size="52" letter-spacing="4">BPO</text>
+</svg>

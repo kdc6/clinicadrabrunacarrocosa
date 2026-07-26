@@ -1,0 +1,17 @@
+{
+  "name": "Clínica Dra. Bruna — Sistema",
+  "short_name": "Clínica Bruna",
+  "description": "Sistema operacional do dia a dia da clínica odontológica",
+  "start_url": "/sistema_clinica_bruna.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef2f7",
+  "theme_color": "#1a6b4a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon_sistema.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon_sistema.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "categories": ["medical", "finance", "business"],
+  "prefer_related_applications": false
+}

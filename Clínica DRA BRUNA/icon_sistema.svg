@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#1a6b4a"/>
+  <rect x="40" y="40" width="432" height="432" rx="60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="4"/>
+  <!-- dente estilizado -->
+  <path d="M256 90 C200 90 160 130 160 180 C160 210 170 235 180 260 C190 285 195 310 200 340 C205 365 215 390 230 390 C245 390 250 365 256 340 C262 365 267 390 282 390 C297 390 307 365 312 340 C317 310 322 285 332 260 C342 235 352 210 352 180 C352 130 312 90 256 90Z" fill="white" opacity="0.95"/>
+  <!-- cruz médica -->
+  <rect x="228" y="420" width="56" height="14" rx="7" fill="rgba(255,255,255,0.7)"/>
+  <rect x="249" y="399" width="14" height="56" rx="7" fill="rgba(255,255,255,0.7)"/>
+  <!-- texto CB -->
+  <text x="256" y="490" text-anchor="middle" fill="white" font-family="Arial Black, Arial" font-weight="900" font-size="0" opacity="0"/>
+</svg>

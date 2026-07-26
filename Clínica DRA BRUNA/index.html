@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Sistema financeiro e operacional para a Clínica Odontológica Dra. Bruna — BPO Financeiro Nova Iguaçu"/>
+  <meta name="theme-color" content="#0d3d2e"/>
+  <title>Clínica Dra. Bruna — BPO Financeiro</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --verde:      #1a6b4a;
+      --verde-cl:   #27ae60;
+      --verde-esc:  #0d3d2e;
+      --azul:       #1a5f8a;
+      --azul-cl:    #2d8fc4;
+      --azul-esc:   #0d3d5e;
+      --dourado:    #c9a227;
+      --branco:     #ffffff;
+      --cinza-cl:   #f4f8f6;
+      --texto:      #1e2d24;
+      --texto-cl:   #4a6355;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+      background: var(--cinza-cl);
+      color: var(--texto);
+      line-height: 1.6;
+    }
+
+    /* ── HERO ─────────────────────────────── */
+    .hero {
+      background: linear-gradient(160deg, var(--verde-esc) 0%, var(--verde) 50%, #1e8a60 100%);
+      color: #fff;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* partículas decorativas */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(255,255,255,.06) 0%, transparent 70%);
+      top: -200px; right: -200px;
+      border-radius: 50%;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(39,174,96,.15) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+      border-radius: 50%;
+    }
+
+    /* ── NAV ──────────────────────────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .nav-logo-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 1px solid rgba(255,255,255,.25);
+    }
+    .nav-logo-text { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .nav-logo-sub  { font-size: 11px; opacity: .7; font-weight: 400; }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,.8);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all .2s;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+    /* ── HERO CONTENT ─────────────────────── */
+    .hero-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px 80px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      color: rgba(255,255,255,.9);
+    }
+    .hero-badge span { color: var(--dourado); }
+
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 64px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+    .hero h1 em { font-style: normal; color: #7fffd4; }
+
+    .hero p {
+      font-size: clamp(16px, 2vw, 20px);
+      opacity: .85;
+      max-width: 600px;
+      margin-bottom: 48px;
+    }
+
+    /* cards de acesso rápido no hero */
+    .hero-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .hero-card {
+      background: rgba(255,255,255,.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: left;
+      text-decoration: none;
+      color: #fff;
+      transition: all .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.05) 0%, transparent 60%);
+      border-radius: inherit;
+    }
+    .hero-card:hover {
+      background: rgba(255,255,255,.18);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      border-color: rgba(255,255,255,.4);
+    }
+
+    .hero-card-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 16px;
+    }
+    .hero-card-icon.verde { background: rgba(39,174,96,.3); }
+    .hero-card-icon.azul  { background: rgba(45,143,196,.3); }
+
+    .hero-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .hero-card p  { font-size: 13px; opacity: .75; line-height: 1.5; margin-bottom: 20px; }
+
+    .hero-card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all .2s;
+    }
+    .hero-card:hover .hero-card-btn {
+      background: rgba(255,255,255,.3);
+    }
+
+    .hero-card-tag {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: rgba(255,255,255,.15);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    /* ── STATS BAR ────────────────────────── */
+    .stats-bar {
+      background: var(--verde-esc);
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding: 24px 48px;
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+      color: #fff;
+    }
+    .stat-val {
+      font-size: 28px;
+      font-weight: 900;
+      color: #7fffd4;
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      opacity: .65;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    /* ── SECTION BASE ─────────────────────── */
+    section { padding: 80px 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .section-tag {
+      display: inline-block;
+      background: rgba(26,107,74,.1);
+      color: var(--verde);
+      border-radius: 50px;
+      padding: 5px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      border: 1px solid rgba(26,107,74,.2);
+    }
+
+    h2 {
+      font-size: clamp(26px, 4vw, 42px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      color: var(--texto);
+    }
+    h2 em { font-style: normal; color: var(--verde); }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--texto-cl);
+      max-width: 580px;
+      margin-bottom: 52px;
+    }
+
+    /* ── FEATURES ─────────────────────────── */
+    #funcionalidades { background: #fff; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .feature-card {
+      background: var(--cinza-cl);
+      border-radius: 18px;
+      padding: 28px;
+      border: 1px solid #e0ece6;
+      transition: all .3s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(26,107,74,.1);
+      border-color: rgba(26,107,74,.3);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--verde), var(--verde-cl));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .feature-icon.azul {
+      background: linear-gradient(135deg, var(--azul), var(--azul-cl));
+    }
+
+    .feature-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .feature-card p  { font-size: 13px; color: var(--texto-cl); line-height: 1.6; }
+
+    /* ── SISTEMAS DETALHADOS ──────────────── */
+    #sistemas { background: var(--cinza-cl); }
+
+    .sistema-detalhe {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+    .sistema-detalhe:last-child { margin-bottom: 0; }
+    .sistema-detalhe.reverse { direction: rtl; }
+    .sistema-detalhe.reverse > * { direction: ltr; }
+
+    .sistema-mockup {
+      background: linear-gradient(160deg, var(--verde-esc), var(--verde));
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(13,61,46,.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .sistema-mockup.azul {
+      background: linear-gradient(160deg, var(--azul-esc), var(--azul));
+      box-shadow: 0 24px 64px rgba(13,61,94,.3);
+    }
+    .sistema-mockup::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(255,255,255,.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .mockup-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .mockup-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      opacity: .6;
+    }
+    .mockup-dot:nth-child(1) { background: #ff5f57; }
+    .mockup-dot:nth-child(2) { background: #febc2e; }
+    .mockup-dot:nth-child(3) { background: #28c840; }
+
+    .mockup-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .mockup-tab {
+      background: rgba(255,255,255,.15);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: rgba(255,255,255,.8);
+      font-weight: 600;
+    }
+    .mockup-tab.ativa { background: rgba(255,255,255,.3); color: #fff; }
+
+    .mockup-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mockup-kpi {
+      background: rgba(255,255,255,.1);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .mockup-kpi-lbl { font-size: 10px; color: rgba(255,255,255,.6); font-weight: 600; margin-bottom: 4px; }
+    .mockup-kpi-val { font-size: 18px; font-weight: 900; color: #fff; }
+    .mockup-kpi-val.verde { color: #7fffd4; }
+
+    .mockup-bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 80px;
+      padding: 0 4px;
+    }
+    .mockup-bar-item {
+      flex: 1;
+      background: rgba(255,255,255,.25);
+      border-radius: 4px 4px 0 0;
+      position: relative;
+    }
+    .mockup-bar-item::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: #7fffd4;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .mockup-list { }
+    .mockup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      font-size: 12px;
+      color: rgba(255,255,255,.8);
+    }
+    .mockup-row:last-child { border-bottom: none; }
+    .mockup-row-val { font-weight: 700; color: #7fffd4; }
+    .mockup-row-val.red { color: #ff8a80; }
+    .mockup-tag {
+      background: rgba(127,255,212,.2);
+      color: #7fffd4;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .mockup-tag.red { background: rgba(255,138,128,.2); color: #ff8a80; }
+
+    .sistema-info { }
+    .sistema-info .section-tag { display: inline-block; }
+    .sistema-info h2 { margin-bottom: 16px; }
+    .sistema-info p { color: var(--texto-cl); font-size: 16px; margin-bottom: 28px; }
+
+    .sistema-lista {
+      list-style: none;
+      margin-bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sistema-lista li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--texto);
+    }
+    .sistema-lista li::before {
+      content: '✓';
+      width: 22px; height: 22px;
+      min-width: 22px;
+      background: linear-gradient(135deg, var(--verde), var(--verde-cl));
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      margin-top: 1px;
+    }
+    .sistema-lista.azul li::before {
+      background: linear-gradient(135deg, var(--azul), var(--azul-cl));
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all .25s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-verde {
+      background: linear-gradient(135deg, var(--verde), var(--verde-cl));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(26,107,74,.3);
+    }
+    .btn-verde:hover {
+      box-shadow: 0 12px 32px rgba(26,107,74,.45);
+      transform: translateY(-2px);
+    }
+    .btn-azul {
+      background: linear-gradient(135deg, var(--azul), var(--azul-cl));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(26,95,138,.3);
+    }
+    .btn-azul:hover {
+      box-shadow: 0 12px 32px rgba(26,95,138,.45);
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--verde);
+      border: 2px solid var(--verde);
+    }
+    .btn-outline:hover { background: rgba(26,107,74,.06); }
+
+    /* ── BPO SECTION ──────────────────────── */
+    #bpo {
+      background: linear-gradient(160deg, var(--verde-esc), #0a2a1e);
+      color: #fff;
+    }
+    #bpo .section-tag {
+      background: rgba(127,255,212,.15);
+      color: #7fffd4;
+      border-color: rgba(127,255,212,.3);
+    }
+    #bpo h2 { color: #fff; }
+    #bpo h2 em { color: #7fffd4; }
+    #bpo .section-sub { color: rgba(255,255,255,.7); }
+
+    .bpo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .bpo-card {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all .3s;
+    }
+    .bpo-card:hover {
+      background: rgba(255,255,255,.12);
+      transform: translateY(-4px);
+    }
+    .bpo-step {
+      font-size: 32px;
+      font-weight: 900;
+      color: rgba(127,255,212,.4);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .bpo-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+    .bpo-card p  { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.6; }
+
+    /* ── CONTATO ──────────────────────────── */
+    #contato { background: #fff; }
+
+    .contato-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .contato-info h2 { margin-bottom: 16px; }
+    .contato-info p { color: var(--texto-cl); font-size: 15px; margin-bottom: 28px; }
+
+    .contato-links {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .contato-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--cinza-cl);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--texto);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all .2s;
+      border: 1px solid #e0ece6;
+    }
+    .contato-link:hover {
+      background: rgba(26,107,74,.06);
+      border-color: rgba(26,107,74,.3);
+      color: var(--verde);
+    }
+    .contato-link-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .bg-green  { background: rgba(39,174,96,.15); }
+    .bg-blue   { background: rgba(45,143,196,.15); }
+    .bg-purple { background: rgba(123,63,176,.15); }
+
+    .contato-card {
+      background: linear-gradient(160deg, var(--verde-esc), var(--verde));
+      border-radius: 24px;
+      padding: 40px;
+      color: #fff;
+      text-align: center;
+    }
+    .contato-card .emoji { font-size: 48px; margin-bottom: 16px; display: block; }
+    .contato-card h3 { font-size: 22px; font-weight: 900; margin-bottom: 12px; }
+    .contato-card p { font-size: 14px; opacity: .8; margin-bottom: 28px; line-height: 1.6; }
+
+    /* ── FOOTER ───────────────────────────── */
+    footer {
+      background: var(--verde-esc);
+      color: rgba(255,255,255,.6);
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+    }
+    footer strong { color: rgba(255,255,255,.9); }
+    footer a { color: #7fffd4; text-decoration: none; }
+
+    /* ── RESPONSIVE ───────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero-cards { grid-template-columns: 1fr; max-width: 420px; }
+      .stats-bar { gap: 30px; padding: 24px 20px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .sistema-detalhe { grid-template-columns: 1fr; gap: 32px; }
+      .sistema-detalhe.reverse { direction: ltr; }
+      .bpo-grid { grid-template-columns: 1fr 1fr; }
+      .contato-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 56px 16px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .bpo-grid { grid-template-columns: 1fr; }
+      .mockup-kpis { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ──────────────────────────────────── -->
+<section class="hero">
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">🦷</div>
+      <div>
+        <div class="nav-logo-text">Clínica Dra. Bruna</div>
+        <div class="nav-logo-sub">BPO Financeiro · Nova Iguaçu</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#sistemas">Sistemas</a>
+      <a href="#bpo">BPO</a>
+      <a href="#contato">Contato</a>
+    </div>
+  </nav>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span>●</span> Gestão financeira inteligente para odontologia
+    </div>
+
+    <h1>
+      Controle total da<br/>
+      <em>clínica odontológica</em>
+    </h1>
+
+    <p>
+      Sistema operacional + simulador BPO desenvolvidos exclusivamente para
+      a Clínica Dra. Bruna. Gestão de pacientes, caixa do dia e análise
+      financeira mensal em um só lugar.
+    </p>
+
+    <div class="hero-cards">
+      <a href="sistema_clinica_bruna.html" class="hero-card">
+        <div class="hero-card-tag">Uso diário</div>
+        <div class="hero-card-icon verde">🏥</div>
+        <h3>Sistema da Clínica</h3>
+        <p>Caixa do dia, pacientes, contas a pagar e fechamento diário com geração de relatório PDF.</p>
+        <div class="hero-card-btn">Abrir sistema →</div>
+      </a>
+
+      <a href="simulador_bpo_bruna.html" class="hero-card">
+        <div class="hero-card-tag">Análise mensal</div>
+        <div class="hero-card-icon azul">📊</div>
+        <h3>Simulador BPO</h3>
+        <p>DRE gerencial, fluxo de caixa, metas vs. realizado e relatório mensal completo em PDF.</p>
+        <div class="hero-card-btn">Abrir simulador →</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-val">2</span>
+      <span class="stat-lbl">Sistemas integrados</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">100%</span>
+      <span class="stat-lbl">Offline — dados locais</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">R$0</span>
+      <span class="stat-lbl">Mensalidade</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">PWA</span>
+      <span class="stat-lbl">Instala no celular</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── FUNCIONALIDADES ────────────────────────── -->
+<section id="funcionalidades">
+  <div class="container">
+    <div class="section-tag">Funcionalidades</div>
+    <h2>Tudo que a clínica <em>precisa</em></h2>
+    <p class="section-sub">Dois sistemas com focos diferentes que juntos cobrem 100% da gestão financeira da clínica.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Caixa do Dia</h3>
+        <p>Registre consultas, despesas e recebimentos com categoria. Saldo em tempo real no cabeçalho.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <h3>Gestão de Pacientes</h3>
+        <p>Acompanhe o progresso de pagamento de cada paciente com barra visual e histórico completo.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Contas a Pagar</h3>
+        <p>Alertas de vencimento, filtros por status e pagamento com um clique diretamente na lista.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon azul">📈</div>
+        <h3>DRE Gerencial</h3>
+        <p>Demonstrativo de resultado com receitas, despesas fixas e variáveis, lucro e margem líquida.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon azul">🎯</div>
+        <h3>Metas vs. Realizado</h3>
+        <p>Defina metas mensais e acompanhe a performance com barras de progresso e avaliação automática.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon azul">📅</div>
+        <h3>Histórico Multi-mês</h3>
+        <p>Compare meses anteriores com setas de tendência e evolução visual dos indicadores financeiros.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🖨️</div>
+        <h3>Relatórios em PDF</h3>
+        <p>Fechamento diário e relatório mensal completo prontos para impressão ou exportação via browser.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <h3>Salvamento Automático</h3>
+        <p>Cada alteração é salva automaticamente. Feche o navegador e volte — nada é perdido.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Mobile & Desktop</h3>
+        <p>PWA instalável — funciona no celular como app nativo e no computador sem mensalidade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SISTEMAS ────────────────────────────────── -->
+<section id="sistemas">
+  <div class="container">
+    <div class="section-tag">Os sistemas</div>
+    <h2>Dois sistemas, <em>um objetivo</em></h2>
+    <p class="section-sub">Cada sistema foi projetado com um foco específico para maximizar a eficiência no uso diário.</p>
+
+    <!-- Sistema da Clínica -->
+    <div class="sistema-detalhe">
+      <div class="sistema-mockup">
+        <div class="mockup-bar">
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+        </div>
+        <div class="mockup-tabs">
+          <div class="mockup-tab ativa">Caixa do Dia</div>
+          <div class="mockup-tab">Pacientes</div>
+          <div class="mockup-tab">Contas</div>
+          <div class="mockup-tab">Fechamento</div>
+        </div>
+        <div class="mockup-kpis">
+          <div class="mockup-kpi">
+            <div class="mockup-kpi-lbl">ENTRADAS HOJE</div>
+            <div class="mockup-kpi-val verde">R$ 2.850</div>
+          </div>
+          <div class="mockup-kpi">
+            <div class="mockup-kpi-lbl">SALDO DO DIA</div>
+            <div class="mockup-kpi-val verde">R$ 2.190</div>
+          </div>
+        </div>
+        <div class="mockup-list">
+          <div class="mockup-row">
+            <span>Consulta — Maria Silva</span>
+            <span class="mockup-tag">Pago</span>
+            <span class="mockup-row-val">+ R$ 450</span>
+          </div>
+          <div class="mockup-row">
+            <span>Aluguel equipamento</span>
+            <span class="mockup-tag red">Pago</span>
+            <span class="mockup-row-val red">− R$ 320</span>
+          </div>
+          <div class="mockup-row">
+            <span>Consulta — João Souza</span>
+            <span class="mockup-tag">Pago</span>
+            <span class="mockup-row-val">+ R$ 380</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sistema-info">
+        <div class="section-tag" style="background:rgba(26,107,74,.1);color:var(--verde);border-color:rgba(26,107,74,.2)">Sistema Operacional</div>
+        <h2>Controle do dia a <em>dia</em></h2>
+        <p>Desenvolvido para ser usado pela recepcionista ou pela Dra. Bruna no fluxo normal de trabalho. Simples, rápido e direto ao ponto.</p>
+        <ul class="sistema-lista">
+          <li>Lançamento de consultas com forma de pagamento e convênio</li>
+          <li>Cadastro de pacientes com saldo devedor e progresso de pagamento</li>
+          <li>Alertas automáticos de contas vencendo hoje ou amanhã</li>
+          <li>Fluxo de caixa agrupado por dia com saldo acumulado</li>
+          <li>Fechamento diário com exportação em PDF</li>
+        </ul>
+        <a href="sistema_clinica_bruna.html" class="btn btn-verde">Abrir Sistema da Clínica →</a>
+      </div>
+    </div>
+
+    <!-- Simulador BPO -->
+    <div class="sistema-detalhe reverse">
+      <div class="sistema-mockup azul">
+        <div class="mockup-bar">
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+        </div>
+        <div class="mockup-tabs">
+          <div class="mockup-tab ativa">DRE Gerencial</div>
+          <div class="mockup-tab">Metas</div>
+          <div class="mockup-tab">Histórico</div>
+          <div class="mockup-tab">Relatório PDF</div>
+        </div>
+        <div class="mockup-kpis">
+          <div class="mockup-kpi">
+            <div class="mockup-kpi-lbl">RECEITA BRUTA</div>
+            <div class="mockup-kpi-val verde">R$ 38.500</div>
+          </div>
+          <div class="mockup-kpi">
+            <div class="mockup-kpi-lbl">LUCRO LÍQUIDO</div>
+            <div class="mockup-kpi-val verde">R$ 12.340</div>
+          </div>
+        </div>
+        <div class="mockup-bar-chart">
+          <div class="mockup-bar-item" style="height:45%"></div>
+          <div class="mockup-bar-item" style="height:60%"></div>
+          <div class="mockup-bar-item" style="height:52%"></div>
+          <div class="mockup-bar-item" style="height:75%"></div>
+          <div class="mockup-bar-item" style="height:68%"></div>
+          <div class="mockup-bar-item" style="height:90%"></div>
+          <div class="mockup-bar-item" style="height:82%"></div>
+        </div>
+      </div>
+
+      <div class="sistema-info">
+        <div class="section-tag" style="background:rgba(26,95,138,.1);color:var(--azul);border-color:rgba(26,95,138,.2)">Simulador BPO</div>
+        <h2>Análise financeira <em>profissional</em></h2>
+        <p>Ferramenta de planejamento e análise para o analista BPO. Visão mensal completa com histórico, metas e relatório executivo.</p>
+        <ul class="sistema-lista azul">
+          <li>DRE Gerencial com receitas, despesas e indicadores de performance</li>
+          <li>Contas a receber e a pagar com controle de inadimplência</li>
+          <li>Metas mensais com barra de progresso e avaliação automática</li>
+          <li>Histórico de até 12 meses com comparativo e tendências</li>
+          <li>Relatório mensal completo em PDF para apresentar à clínica</li>
+        </ul>
+        <a href="simulador_bpo_bruna.html" class="btn btn-azul">Abrir Simulador BPO →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── BPO ────────────────────────────────────── -->
+<section id="bpo">
+  <div class="container">
+    <div class="section-tag">O que é BPO Financeiro</div>
+    <h2>Gestão financeira <em>terceirizada</em></h2>
+    <p class="section-sub">O BPO Financeiro é quando uma empresa especializada assume a gestão financeira da clínica, permitindo que a Dra. Bruna foque no que faz de melhor: tratar pacientes.</p>
+
+    <div class="bpo-grid">
+      <div class="bpo-card">
+        <div class="bpo-step">01</div>
+        <h3>Coleta de dados</h3>
+        <p>Lançamentos diários de receitas e despesas organizados e categorizados no sistema.</p>
+      </div>
+      <div class="bpo-card">
+        <div class="bpo-step">02</div>
+        <h3>Análise mensal</h3>
+        <p>DRE gerencial, fluxo de caixa e indicadores calculados automaticamente pelo simulador.</p>
+      </div>
+      <div class="bpo-card">
+        <div class="bpo-step">03</div>
+        <h3>Metas e planejamento</h3>
+        <p>Definição de metas de faturamento, ticket médio e lucro com acompanhamento de performance.</p>
+      </div>
+      <div class="bpo-card">
+        <div class="bpo-step">04</div>
+        <h3>Relatório executivo</h3>
+        <p>Entrega mensal de relatório PDF com análise, recomendações e comparativo histórico.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTATO ────────────────────────────────── -->
+<section id="contato">
+  <div class="container">
+    <div class="contato-grid">
+      <div class="contato-info">
+        <div class="section-tag">Contato</div>
+        <h2>Clínica <em>Dra. Bruna</em></h2>
+        <p>Clínica odontológica em Nova Iguaçu, RJ. Atendimento particular e convênios.</p>
+
+        <div class="contato-links">
+          <a href="#" class="contato-link">
+            <div class="contato-link-icon bg-green">📍</div>
+            Nova Iguaçu, Rio de Janeiro — RJ
+          </a>
+          <a href="https://wa.me/55" class="contato-link" target="_blank">
+            <div class="contato-link-icon bg-green">💬</div>
+            WhatsApp — Agende sua consulta
+          </a>
+          <a href="#" class="contato-link">
+            <div class="contato-link-icon bg-blue">🦷</div>
+            Clínica Odontológica Dra. Bruna
+          </a>
+        </div>
+      </div>
+
+      <div class="contato-card">
+        <span class="emoji">🦷</span>
+        <h3>Acesse os sistemas</h3>
+        <p>Clique abaixo para abrir o sistema da clínica ou o simulador BPO diretamente no navegador.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <a href="sistema_clinica_bruna.html" class="btn btn-verde" style="justify-content:center">
+            🏥 Sistema da Clínica
+          </a>
+          <a href="simulador_bpo_bruna.html" class="btn btn-azul" style="justify-content:center">
+            📊 Simulador BPO
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────── -->
+<footer>
+  <p>
+    <strong>Clínica Dra. Bruna</strong> · Nova Iguaçu, RJ ·
+    Sistema desenvolvido com <strong>BPO Financeiro</strong> ·
+    <a href="sistema_clinica_bruna.html">Sistema</a> ·
+    <a href="simulador_bpo_bruna.html">Simulador</a>
+  </p>
+</footer>
+
+</body>
+</html>

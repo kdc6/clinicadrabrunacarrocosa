@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Clínica Bruna"/>
+  <meta name="theme-color" content="#1a6b4a"/>
+  <link rel="manifest" href="manifest_sistema.json"/>
+  <link rel="apple-touch-icon" href="icon_sistema.svg"/>
+  <title>Sistema — Clínica Dra. Bruna</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --verde:    #1a6b4a;
+      --verde-cl: #27ae60;
+      --verde-bg: #edfaf5;
+      --azul:     #1a5f8a;
+      --laranja:  #e07b1a;
+      --vermelho: #c0392b;
+      --roxo:     #7b3fb0;
+      --cinza:    #f4f6f9;
+      --borda:    #dde3ea;
+      --texto:    #2c3e50;
+    }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2f7; color: var(--texto); font-size: 14px; line-height: 1.6; }
+
+    /* ── HEADER ─────────────────────────── */
+    .header { background: linear-gradient(135deg, #0d3d2e, #1a6b4a, #27ae60); color: #fff; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .header h1 { font-size: 18px; font-weight: 800; }
+    .header p  { font-size: 12px; opacity: .8; margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .header-saldo-box { text-align: right; }
+    .header-saldo-lbl { font-size: 11px; opacity: .75; font-weight: 600; }
+    .header-saldo-val { font-size: 26px; font-weight: 900; }
+    .header-date { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 10px; padding: 8px 16px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.4; }
+
+    /* ── ABAS ───────────────────────────── */
+    .abas { background: #fff; border-bottom: 2px solid var(--borda); display: flex; overflow-x: auto; padding: 0 20px; }
+    .aba  { padding: 13px 18px; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; transition: all .2s; }
+    .aba:hover { color: var(--verde); }
+    .aba.ativa { color: var(--verde); border-bottom-color: var(--verde); }
+
+    /* ── LAYOUT ─────────────────────────── */
+    .pagina { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+    .secao  { display: none; }
+    .secao.ativa { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media(max-width:700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* ── CARD ───────────────────────────── */
+    .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 2px 12px rgba(0,0,0,.07); margin-bottom: 18px; }
+    .card-titulo { font-size: 14px; font-weight: 700; color: var(--verde); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--cinza); display: flex; align-items: center; justify-content: space-between; }
+    .ct-left { display: flex; align-items: center; gap: 8px; }
+    .icone { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .icone-v { background: #d4f5e5; color: var(--verde); }
+    .icone-r { background: #fdecea; color: var(--vermelho); }
+    .icone-a { background: #e8f2fa; color: var(--azul); }
+    .icone-l { background: #fef3e8; color: var(--laranja); }
+    .icone-x { background: #f4eeff; color: var(--roxo); }
+
+    /* ── ALERTAS ─────────────────────────── */
+    .alerta { border-radius: 9px; padding: 12px 16px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
+    .alerta strong { display: block; margin-bottom: 2px; }
+    .al-verde   { background: #edfaf5; border-left: 4px solid var(--verde-cl); }
+    .al-laranja { background: #fff8ec; border-left: 4px solid var(--laranja); }
+    .al-vermelho{ background: #fff5f5; border-left: 4px solid var(--vermelho); }
+
+    /* ── BOTÕES ──────────────────────────── */
+    .btn { padding: 9px 18px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
+    .btn:hover { opacity: .85; }
+    .btn-v  { background: var(--verde);    color: #fff; }
+    .btn-a  { background: var(--azul);     color: #fff; }
+    .btn-r  { background: var(--vermelho); color: #fff; }
+    .btn-l  { background: var(--laranja);  color: #fff; }
+    .btn-o  { background: transparent; border: 1.5px solid var(--borda); color: #555; }
+
+    /* ── MODAL ───────────────────────────── */
+    .modal-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,.5); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .modal-box { background: #fff; border-radius: 18px; width: 100%; max-width: 500px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(0,0,0,.3); animation: mIn .18s ease; }
+    @keyframes mIn { from { transform:scale(.94); opacity:0; } to { transform:scale(1); opacity:1; } }
+    .modal-titulo { font-size: 16px; font-weight: 800; color: var(--verde); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--cinza); padding: 28px 28px 12px; flex-shrink: 0; }
+    #modal-corpo  { padding: 0 28px; overflow-y: auto; flex: 1; }
+    .modal-acoes  { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px 28px; border-top: 1px solid var(--borda); flex-shrink: 0; background: #fff; }
+
+    /* ── CAMPO ───────────────────────────── */
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 12px; font-weight: 600; color: #666; margin-bottom: 5px; }
+    .campo input, .campo select, .campo textarea { width: 100%; border: 1.5px solid var(--borda); border-radius: 8px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; color: var(--texto); background: #fafcff; transition: border-color .2s; }
+    .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--verde-cl); }
+
+    /* ── AÇÃO RÁPIDA ─────────────────────── */
+    .btn-acao { background: #fff; border: 2px solid var(--borda); border-radius: 14px; padding: 22px 16px; cursor: pointer; text-align: center; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .btn-acao:hover { border-color: var(--verde); background: #f0fdf8; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .btn-acao .ico  { font-size: 32px; line-height: 1; }
+    .btn-acao .lbl  { font-size: 14px; font-weight: 700; color: var(--verde); }
+    .btn-acao .sub  { font-size: 11.5px; color: #aaa; }
+
+    /* ── MOVIMENTO ───────────────────────── */
+    .mov-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 9px; margin-bottom: 6px; border-left: 3px solid var(--borda); background: #f8fafc; }
+    .mov-item.ent { border-left-color: var(--verde-cl); background: var(--verde-bg); }
+    .mov-item.sai { border-left-color: var(--vermelho); background: #fff5f5; }
+    .mov-info { flex: 1; }
+    .mov-info .desc { font-size: 13px; font-weight: 600; }
+    .mov-info .hora { font-size: 11px; color: #aaa; }
+
+    /* ── BADGE ───────────────────────────── */
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700; }
+    .badge-v { background: #d4f5e5; color: var(--verde); }
+    .badge-l { background: #fef3e8; color: var(--laranja); }
+    .badge-r { background: #fdecea; color: var(--vermelho); }
+    .badge-a { background: #e8f2fa; color: var(--azul); }
+
+    /* ── PACIENTES ───────────────────────── */
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill { padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--borda); font-size: 12.5px; font-weight: 600; cursor: pointer; background: #fff; color: #666; transition: all .2s; }
+    .pill.ativa { background: var(--verde); color: #fff; border-color: var(--verde); }
+    .search-box { width: 100%; border: 1.5px solid var(--borda); border-radius: 10px; padding: 10px 16px; font-size: 14px; font-family: inherit; margin-bottom: 16px; }
+    .search-box:focus { outline: none; border-color: var(--verde-cl); }
+    .pac-card { background: #fff; border: 1.5px solid var(--borda); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; transition: box-shadow .2s; }
+    .pac-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .pac-card.atrasado { border-left: 4px solid var(--vermelho); }
+    .pac-card.em-dia   { border-left: 4px solid var(--verde-cl); }
+    .pac-card.quitado  { border-left: 4px solid #ccc; opacity: .8; }
+    .pac-nome { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .pac-trat { font-size: 12.5px; color: #777; margin-bottom: 10px; }
+    .pac-vals { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pac-val  { text-align: center; }
+    .pac-val .v { font-size: 16px; font-weight: 800; }
+    .pac-val .l { font-size: 10.5px; color: #aaa; font-weight: 600; }
+    .barra-pag { background: #e8ecf2; border-radius: 6px; height: 8px; overflow: hidden; margin-bottom: 8px; }
+    .barra-fill { height: 100%; border-radius: 6px; }
+
+    /* ── CONTAS ──────────────────────────── */
+    .conta-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border: 1.5px solid var(--borda); border-radius: 10px; margin-bottom: 8px; transition: box-shadow .2s; }
+    .conta-item:hover { box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .conta-item.pago { opacity: .6; }
+    .conta-item.vhoje { border-left: 4px solid var(--laranja); }
+    .conta-item.atrasada { border-left: 4px solid var(--vermelho); }
+    .conta-info { flex: 1; }
+    .conta-info .desc { font-size: 13.5px; font-weight: 600; }
+    .conta-info .det  { font-size: 12px; color: #888; }
+    .conta-valor { font-size: 16px; font-weight: 800; min-width: 90px; text-align: right; }
+
+    /* ── FLUXO ───────────────────────────── */
+    .flux-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .flux-tabela thead th { background: var(--verde); color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+    .flux-tabela tbody tr:nth-child(even) { background: #f7faf7; }
+    .flux-tabela tbody td { padding: 9px 14px; border-bottom: 1px solid #e0ead9; vertical-align: middle; }
+    .flux-tabela tfoot td { background: #0d3d2e; color: #fff; font-weight: 700; padding: 10px 14px; }
+
+    /* ── FECHAMENTO ──────────────────────── */
+    .fecha-kpi { background: #f4f7fc; border-radius: 10px; padding: 16px; text-align: center; border-top: 4px solid var(--verde); }
+    .fecha-kpi.r { border-top-color: var(--vermelho); }
+    .fecha-kpi.l { border-top-color: var(--laranja); }
+    .fecha-kpi .fkv { font-size: 22px; font-weight: 900; color: var(--verde); margin-bottom: 2px; }
+    .fecha-kpi.r .fkv { color: var(--vermelho); }
+    .fecha-kpi.l .fkv { color: var(--laranja); }
+    .fecha-kpi .fkl { font-size: 12px; color: #888; font-weight: 600; }
+
+    /* ── RODAPÉ ──────────────────────────── */
+    .rodape { text-align: center; color: #bbb; font-size: 12px; padding: 20px 0 8px; }
+
+    /* ── ABA BPO ─────────────────────────── */
+    .bpo-dre-row { display:flex; justify-content:space-between; align-items:center; padding:9px 14px; font-size:13px; border-bottom:1px solid #f0f0f0; }
+    .bpo-dre-row:last-child { border-bottom:none; }
+    .bpo-dre-row.grupo { background:var(--cinza); font-weight:800; font-size:12px; color:#666; text-transform:uppercase; letter-spacing:.4px; padding:7px 14px; border-bottom:none; margin-top:6px; }
+    .bpo-dre-row.subtotal { font-weight:700; background:#f0fdf8; border-top:2px solid var(--verde-cl); }
+    .bpo-dre-row.total    { font-weight:900; font-size:15px; background:var(--verde); color:#fff; border-radius:0 0 10px 10px; border-top:none; }
+    .bpo-ind { background:#f8fafc; border-radius:12px; padding:16px; text-align:center; border-top:4px solid var(--verde); }
+    .bpo-ind.azul  { border-top-color:var(--azul); }
+    .bpo-ind.lrj   { border-top-color:var(--laranja); }
+    .bpo-ind.roxo  { border-top-color:var(--roxo); }
+    .bpo-ind .bv   { font-size:22px; font-weight:900; color:var(--verde); }
+    .bpo-ind.azul .bv { color:var(--azul); }
+    .bpo-ind.lrj  .bv { color:var(--laranja); }
+    .bpo-ind.roxo .bv { color:var(--roxo); }
+    .bpo-ind .bl   { font-size:11px; color:#888; font-weight:600; margin-top:2px; }
+    .check-item { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:9px; margin-bottom:6px; background:#f8fafc; border:1.5px solid var(--borda); cursor:pointer; transition:all .2s; user-select:none; }
+    .check-item:hover { border-color:var(--verde-cl); background:#f0fdf8; }
+    .check-item.marcado { background:#edfaf5; border-color:var(--verde-cl); }
+    .check-box { width:22px; height:22px; border-radius:6px; border:2px solid var(--borda); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; transition:all .2s; }
+    .check-item.marcado .check-box { background:var(--verde); border-color:var(--verde); color:#fff; }
+    .check-txt { flex:1; font-size:13px; font-weight:600; }
+    .check-item.marcado .check-txt { color:#888; text-decoration:line-through; }
+    .check-cat { font-size:10px; color:#aaa; font-weight:600; display:block; margin-top:1px; }
+
+    @media print {
+      body { background: #fff !important; }
+      .header, .abas, .btn-acao, .btn, .filtros, .search-box, .modal-overlay { display: none !important; }
+      .pagina { max-width: 100% !important; padding: 0 !important; }
+      .secao  { display: none !important; }
+      #secao-fechamento { display: block !important; }
+    }
+
+    /* ── LOGIN ──────────────────────────── */
+    .login-overlay { position:fixed; inset:0; background:rgba(13,61,46,.97); display:flex; align-items:center; justify-content:center; z-index:99999; padding:20px; }
+    .login-box { background:#fff; border-radius:22px; padding:36px 32px; width:100%; max-width:380px; box-shadow:0 32px 80px rgba(0,0,0,.4); }
+    .login-logo { text-align:center; margin-bottom:24px; }
+    .login-logo .ico { font-size:48px; display:block; margin-bottom:10px; }
+    .login-logo h2  { font-size:20px; font-weight:900; color:var(--verde); }
+    .login-logo p   { font-size:12px; color:#888; margin-top:2px; }
+    .login-erro { color:var(--vermelho); font-size:12px; text-align:center; margin-top:8px; min-height:18px; font-weight:600; }
+    .login-footer { text-align:center; margin-top:16px; font-size:12px; color:#bbb; }
+
+    /* ── AGENDA / CALENDÁRIO ────────────── */
+    .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .cal-nav { background:none; border:1.5px solid var(--borda); border-radius:8px; padding:6px 14px; cursor:pointer; font-size:16px; color:var(--verde); font-weight:700; transition:all .2s; }
+    .cal-nav:hover { background:var(--verde); color:#fff; border-color:var(--verde); }
+    .cal-mes-ano { font-size:18px; font-weight:900; color:var(--verde); }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:20px; }
+    .cal-dia-lbl { text-align:center; font-size:11px; font-weight:700; color:#aaa; padding:6px 0; }
+    .cal-dia { min-height:52px; border-radius:10px; padding:6px; cursor:pointer; transition:all .2s; border:1.5px solid transparent; position:relative; background:#f8fafc; }
+    .cal-dia:hover { background:#edfaf5; border-color:var(--verde-cl); }
+    .cal-dia.hoje { background:#edfaf5; border-color:var(--verde); }
+    .cal-dia.hoje .cal-num { background:var(--verde); color:#fff; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; }
+    .cal-dia.selecionado { background:var(--verde); border-color:var(--verde); }
+    .cal-dia.selecionado .cal-num { color:#fff; }
+    .cal-dia.outro-mes { opacity:.3; pointer-events:none; }
+    .cal-num { font-size:12px; font-weight:700; color:var(--texto); margin-bottom:3px; }
+    .cal-dia.selecionado .cal-num { color:#fff !important; }
+    .cal-dots { display:flex; flex-wrap:wrap; gap:2px; }
+    .cal-dot { width:6px; height:6px; border-radius:50%; background:var(--verde-cl); }
+    .cal-dot.ag  { background:var(--azul); }
+    .cal-dot.cf  { background:var(--verde-cl); }
+    .cal-dot.cn  { background:var(--vermelho); }
+    .cal-dot.re  { background:#aaa; }
+    .agenda-card { background:#fff; border:1.5px solid var(--borda); border-radius:12px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; gap:14px; transition:box-shadow .2s; }
+    .agenda-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .agenda-hora { font-size:22px; font-weight:900; color:var(--verde); min-width:60px; text-align:center; line-height:1.1; }
+    .agenda-hora small { font-size:10px; display:block; color:#aaa; font-weight:600; }
+    .agenda-info { flex:1; }
+    .agenda-pac { font-size:14px; font-weight:700; margin-bottom:2px; }
+    .agenda-det { font-size:12px; color:#888; }
+    .agenda-acoes { display:flex; gap:6px; flex-shrink:0; }
+    .badge-ag { background:#e8f2fa; color:var(--azul); }
+    .badge-cf { background:#d4f5e5; color:var(--verde); }
+    .badge-cn { background:#fdecea; color:var(--vermelho); }
+    .badge-re { background:#f0f0f0; color:#888; }
+
+    /* ── ESTOQUE ─────────────────────────── */
+    .est-row { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:9px; margin-bottom:6px; border-left:3px solid transparent; background:#f8fafc; font-size:13px; }
+    .est-row.critico  { background:#fff5f5; border-left-color:var(--vermelho); }
+    .est-row.atencao  { background:#fff8ec; border-left-color:var(--laranja); }
+    .est-row.ok       { background:#f4fdf8; border-left-color:var(--verde-cl); }
+    .est-nome { flex:1; font-weight:600; }
+    .est-cat  { font-size:11px; color:#888; }
+    .est-qtd  { font-size:16px; font-weight:900; min-width:40px; text-align:center; }
+    .est-qtd.critico { color:var(--vermelho); }
+    .est-qtd.atencao { color:var(--laranja); }
+    .est-qtd.ok      { color:var(--verde); }
+    .est-min  { font-size:11px; color:#aaa; min-width:60px; text-align:center; }
+
+    /* ── CONVÊNIOS ───────────────────────── */
+    .conv-card { background:#fff; border-radius:14px; border:1.5px solid var(--borda); padding:18px; margin-bottom:14px; }
+    .conv-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1.5px solid var(--cinza); }
+    .conv-badge { border-radius:8px; padding:6px 14px; font-size:13px; font-weight:800; color:#fff; }
+    .conv-proc-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f0f0f0; font-size:13px; }
+    .conv-proc-row:last-child { border-bottom:none; }
+
+    /* ── CONFIGURAÇÕES ───────────────────── */
+    .config-section { background:#fff; border-radius:14px; padding:22px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:18px; }
+    .config-titulo  { font-size:14px; font-weight:700; color:var(--verde); margin-bottom:16px; padding-bottom:10px; border-bottom:2px solid var(--cinza); }
+    .usr-row { display:flex; align-items:center; gap:12px; padding:10px 14px; background:#f8fafc; border-radius:9px; margin-bottom:8px; }
+    .usr-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; background:var(--verde); color:#fff; font-weight:900; flex-shrink:0; }
+    .usr-info { flex:1; }
+    .usr-nome { font-size:13px; font-weight:700; }
+    .usr-perfil { font-size:11px; color:#888; }
+
+    /* ── FOTO PACIENTE ───────────────────── */
+    .pac-foto { width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid var(--verde-cl); flex-shrink:0; }
+    .pac-foto-placeholder { width:44px; height:44px; border-radius:50%; background:var(--cinza); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; border:2px solid var(--borda); }
+    .foto-preview { width:80px; height:80px; border-radius:50%; object-fit:cover; border:3px solid var(--verde-cl); display:block; margin:0 auto 12px; }
+
+    /* ── PRONTUÁRIO COMPLETO ─────────────── */
+    #prontuario-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(4px); z-index:10000; display:none; align-items:flex-start; justify-content:center; padding:20px; overflow-y:auto; }
+    #prontuario-overlay.aberto { display:flex; }
+    .prnt-box { background:#fff; border-radius:20px; width:100%; max-width:760px; box-shadow:0 30px 80px rgba(0,0,0,.35); animation:mIn .2s ease; overflow:hidden; margin:auto; }
+    .prnt-header { background:linear-gradient(135deg,var(--verde) 0%,#0d4f35 100%); color:#fff; padding:20px 24px 0; }
+    .prnt-identidade { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+    .prnt-foto-wrap { position:relative; flex-shrink:0; }
+    .prnt-foto { width:72px; height:72px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,.5); }
+    .prnt-foto-placeholder { width:72px; height:72px; border-radius:50%; background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; font-size:30px; border:3px solid rgba(255,255,255,.3); }
+    .prnt-foto-btn { position:absolute; bottom:0; right:0; background:var(--verde-cl); border:none; border-radius:50%; width:22px; height:22px; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .prnt-nome { font-size:20px; font-weight:800; }
+    .prnt-sub  { font-size:12px; opacity:.75; margin-top:2px; }
+    .prnt-tabs { display:flex; gap:2px; overflow-x:auto; padding-bottom:0; }
+    .prnt-tab  { padding:10px 16px; font-size:12px; font-weight:700; color:rgba(255,255,255,.6); cursor:pointer; border-radius:10px 10px 0 0; white-space:nowrap; border:none; background:transparent; transition:.15s; }
+    .prnt-tab:hover { color:#fff; background:rgba(255,255,255,.12); }
+    .prnt-tab.ativa { color:var(--verde); background:#fff; }
+    .prnt-body { padding:24px; max-height:65vh; overflow-y:auto; }
+    .prnt-tab-panel { display:none; }
+    .prnt-tab-panel.ativa { display:block; }
+    .prnt-footer { padding:16px 24px; border-top:1px solid var(--borda); display:flex; gap:10px; justify-content:flex-end; background:#fafafa; }
+    .prnt-section { margin-bottom:24px; }
+    .prnt-section h4 { font-size:11px; font-weight:800; color:var(--verde); text-transform:uppercase; letter-spacing:.8px; margin-bottom:12px; padding-bottom:6px; border-bottom:2px solid var(--verde-cl); }
+    .prnt-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .prnt-grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+    /* procedimentos */
+    .proc-table { width:100%; border-collapse:collapse; font-size:12px; }
+    .proc-table th { background:var(--cinza); font-weight:700; padding:7px 10px; text-align:left; font-size:11px; color:#555; }
+    .proc-table td { padding:7px 10px; border-bottom:1px solid var(--borda); vertical-align:middle; }
+    .proc-table tr:last-child td { border-bottom:none; }
+    .proc-status { display:inline-block; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; }
+    .proc-status.realizado  { background:#e0f7ea; color:#1a6b4a; }
+    .proc-status.agendado   { background:#fff3e0; color:#e65c00; }
+    .proc-status.planejado  { background:#e8eaf6; color:#3949ab; }
+    /* pagamentos */
+    .pag-row { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:8px; margin-bottom:6px; background:var(--cinza); font-size:13px; }
+    .pag-row .pag-val { font-weight:800; color:var(--verde); }
+    /* documentos */
+    .doc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+    .doc-card { border:2px solid var(--borda); border-radius:12px; padding:12px; text-align:center; position:relative; background:#fff; }
+    .doc-card img { width:100%; height:80px; object-fit:cover; border-radius:8px; margin-bottom:6px; }
+    .doc-card .doc-nome { font-size:11px; font-weight:700; color:#444; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .doc-card .doc-data { font-size:10px; color:#999; }
+    .doc-card .doc-del  { position:absolute; top:6px; right:6px; background:var(--vermelho); color:#fff; border:none; border-radius:50%; width:20px; height:20px; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .doc-add  { border:2px dashed var(--borda); border-radius:12px; padding:20px; text-align:center; cursor:pointer; color:#aaa; font-size:12px; transition:.15s; }
+    .doc-add:hover { border-color:var(--verde); color:var(--verde); }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="ico">🦷</span>
+      <h2>Clínica Dra. Bruna</h2>
+      <p>Nova Iguaçu, RJ — Sistema de Gestão</p>
+    </div>
+    <div class="campo"><label>Usuário</label>
+      <select id="login-nome" style="font-size:14px;padding:10px 12px;"></select>
+    </div>
+    <div class="campo"><label>Senha</label>
+      <input type="password" id="login-senha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')fazerLogin()"/>
+    </div>
+    <div class="login-erro" id="login-erro"></div>
+    <button class="btn btn-v" style="width:100%;margin-top:12px;padding:12px;font-size:15px;" onclick="fazerLogin()">Entrar</button>
+    <div class="login-footer">Senha padrão: <strong>1234</strong></div>
+  </div>
+</div>
+
+<!-- MODAL GLOBAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="fecharModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-titulo" id="modal-titulo"></div>
+    <div id="modal-corpo"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-o" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-v" id="modal-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRONTUÁRIO COMPLETO -->
+<div id="prontuario-overlay" onclick="if(event.target===this)fecharProntuario()">
+  <div class="prnt-box" onclick="event.stopPropagation()">
+    <div class="prnt-header">
+      <div class="prnt-identidade">
+        <div class="prnt-foto-wrap">
+          <div id="prnt-foto-el"></div>
+          <label class="prnt-foto-btn" title="Alterar foto">
+            📷<input type="file" accept="image/*" style="display:none;" id="prnt-foto-input" onchange="prntAtualizarFoto(this)"/>
+          </label>
+        </div>
+        <div>
+          <div class="prnt-nome" id="prnt-pac-nome">—</div>
+          <div class="prnt-sub" id="prnt-pac-sub">—</div>
+        </div>
+      </div>
+      <div class="prnt-tabs" id="prnt-tabs"></div>
+    </div>
+    <div class="prnt-body" id="prnt-body"></div>
+    <div class="prnt-footer">
+      <button class="btn btn-o" onclick="fecharProntuario()">Fechar</button>
+      <button class="btn btn-v" id="prnt-salvar-btn" onclick="prntSalvarAba()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>Clínica Odontológica — Dra. Bruna</h1>
+    <p>Nova Iguaçu, RJ &nbsp;|&nbsp; Sistema de Gestão Operacional</p>
+  </div>
+  <div class="header-right">
+    <div class="header-saldo-box">
+      <div class="header-saldo-lbl">SALDO EM CAIXA</div>
+      <div class="header-saldo-val" id="h-saldo">R$ 0,00</div>
+    </div>
+    <div class="header-date" id="h-date">...</div>
+    <div style="text-align:center;">
+      <div style="font-size:11px;opacity:.7;font-weight:600;" id="h-usuario">—</div>
+      <button onclick="fazerLogout()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;margin-top:4px;font-weight:700;">Sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABAS -->
+<div class="abas">
+  <div class="aba ativa"  data-aba="caixa"      onclick="trocarAba('caixa')">&#9632; Caixa do Dia</div>
+  <div class="aba"        data-aba="agenda"      onclick="trocarAba('agenda')">&#128197; Agenda</div>
+  <div class="aba"        data-aba="pacientes"   onclick="trocarAba('pacientes')">&#128101; Pacientes</div>
+  <div class="aba"        data-aba="convenios"   onclick="trocarAba('convenios')">&#127973; Convênios</div>
+  <div class="aba"        data-aba="estoque"     onclick="trocarAba('estoque')">&#128230; Estoque</div>
+  <div class="aba"        data-aba="contas"      onclick="trocarAba('contas')">&#128178; Contas a Pagar</div>
+  <div class="aba"        data-aba="fluxo"       onclick="trocarAba('fluxo')">&#8651; Fluxo de Caixa</div>
+  <div class="aba"        data-aba="fechamento"  onclick="trocarAba('fechamento')">&#128203; Fechamento</div>
+  <div class="aba"        data-aba="bpo"         onclick="trocarAba('bpo')">&#128200; BPO Financeiro</div>
+  <div class="aba"        data-aba="config"      onclick="trocarAba('config')">&#9881; Config</div>
+</div>
+
+<div class="pagina">
+
+  <!-- ═══════ CAIXA DO DIA ═══════ -->
+  <div class="secao ativa" id="secao-caixa">
+    <div id="caixa-corpo"></div>
+  </div>
+
+  <!-- ═══════ AGENDA ═══════ -->
+  <div class="secao" id="secao-agenda">
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-v">&#128197;</div> Agenda de Consultas</div>
+        <button class="btn btn-v" onclick="modalNovoAgendamento()">+ Agendar</button>
+      </div>
+      <div id="agenda-corpo"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ PACIENTES ═══════ -->
+  <div class="secao" id="secao-pacientes">
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-v">&#128101;</div> Controle de Recebíveis — Pacientes</div>
+        <button class="btn btn-v" onclick="modalNovoPac()">+ Novo Paciente</button>
+      </div>
+      <input class="search-box" id="search-pac" placeholder="Buscar por nome ou tratamento..." oninput="renderPacientes()"/>
+      <div class="filtros">
+        <div class="pill ativa" onclick="setFiltPac('todos',this)">Todos</div>
+        <div class="pill" onclick="setFiltPac('em-dia',this)">Em dia</div>
+        <div class="pill" onclick="setFiltPac('atrasado',this)">Atrasados</div>
+        <div class="pill" onclick="setFiltPac('quitado',this)">Quitados</div>
+      </div>
+      <div id="lista-pac"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ CONVÊNIOS ═══════ -->
+  <div class="secao" id="secao-convenios">
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-a">&#127973;</div> Convênios e Tabela de Procedimentos</div>
+        <button class="btn btn-a" onclick="modalNovoConvenio()">+ Convênio</button>
+      </div>
+      <div id="convenios-corpo"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ ESTOQUE ═══════ -->
+  <div class="secao" id="secao-estoque">
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-l">&#128230;</div> Controle de Estoque</div>
+        <button class="btn btn-l" onclick="modalNovoItem()">+ Novo Item</button>
+      </div>
+      <div id="estoque-corpo"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ CONTAS A PAGAR ═══════ -->
+  <div class="secao" id="secao-contas">
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-l">&#128197;</div> Contas a Pagar</div>
+        <button class="btn btn-l" onclick="modalNovaConta()">+ Nova Conta</button>
+      </div>
+      <div class="filtros" id="filtros-conta">
+        <div class="pill ativa" onclick="setFiltConta('todas',this)">Todas</div>
+        <div class="pill" onclick="setFiltConta('pendente',this)">Pendentes</div>
+        <div class="pill" onclick="setFiltConta('hoje',this)">Vencem Hoje</div>
+        <div class="pill" onclick="setFiltConta('paga',this)">Pagas</div>
+      </div>
+      <div id="lista-contas"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ FLUXO DE CAIXA ═══════ -->
+  <div class="secao" id="secao-fluxo">
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-a">&#8651;</div> Fluxo de Caixa — Registro Completo</div>
+        <button class="btn btn-a" onclick="modalNovoLanc()">+ Lançamento</button>
+      </div>
+      <div id="fluxo-corpo"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ FECHAMENTO ═══════ -->
+  <div class="secao" id="secao-fechamento">
+    <div id="fechamento-corpo"></div>
+  </div>
+
+  <!-- ═══════ BPO FINANCEIRO ═══════ -->
+  <div class="secao" id="secao-bpo">
+    <div id="bpo-corpo"></div>
+  </div>
+
+  <!-- ═══════ CONFIGURAÇÕES ═══════ -->
+  <div class="secao" id="secao-config">
+    <div id="config-corpo"></div>
+  </div>
+
+  <div class="rodape">Sistema de Gestão &nbsp;|&nbsp; Clínica Dra. Bruna &nbsp;|&nbsp; 2026</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// UTILITÁRIOS
+// ════════════════════════════════════════════
+
+const el  = id => document.getElementById(id);
+const fmt = v  => 'R$ ' + Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+let _uid = 200;
+function uid() { return ++_uid; }
+
+function hoje() {
+  const d = new Date();
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+}
+function agora() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function saudacao() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+}
+
+// ════════════════════════════════════════════
+// DADOS INICIAIS
+// ════════════════════════════════════════════
+
+let pacientes = [];
+
+let contas = [];
+
+let caixa = [];
+
+let filtPac   = 'todos';
+let filtConta = 'todas';
+
+// ── AGENDA ──────────────────────────────────
+let agenda = [];
+
+// ── CONVÊNIOS ────────────────────────────────
+let convenios = [
+  { id:101, nome:'Particular',   cor:'#1a6b4a', procs:[] },
+  { id:102, nome:'OdontoPrev',   cor:'#1a5f8a', procs:[
+    { nome:'Consulta / Avaliação', valor:0 },
+    { nome:'Limpeza (profilaxia)', valor:0 },
+    { nome:'Restauração simples',  valor:45 },
+    { nome:'Restauração composta', valor:80 },
+  ]},
+  { id:103, nome:'Amil Dental',  cor:'#7b3fb0', procs:[] },
+  { id:104, nome:'SulAmérica',   cor:'#e07b1a', procs:[] },
+  { id:105, nome:'UniOdonto',    cor:'#c0392b', procs:[] },
+];
+
+// ── ESTOQUE ──────────────────────────────────
+let estoque = [
+  { id:201, nome:'Luva de procedimento',     cat:'EPI',          qtd:5,  min:2,  unid:'caixa' },
+  { id:202, nome:'Máscara cirúrgica',         cat:'EPI',          qtd:20, min:10, unid:'un' },
+  { id:203, nome:'Anestesia — Lidocaína 2%', cat:'Anestésico',   qtd:30, min:15, unid:'tubete' },
+  { id:204, nome:'Resina composta',           cat:'Restauração',  qtd:8,  min:3,  unid:'bisnaga' },
+  { id:205, nome:'Cimento de ionômero',       cat:'Restauração',  qtd:4,  min:2,  unid:'frasco' },
+  { id:206, nome:'Dique de borracha',         cat:'Endodontia',   qtd:15, min:5,  unid:'un' },
+  { id:207, nome:'Fio de sutura',             cat:'Cirurgia',     qtd:10, min:3,  unid:'envelope' },
+  { id:208, nome:'Ácido fosfórico 37%',       cat:'Restauração',  qtd:6,  min:2,  unid:'seringa' },
+];
+
+// ── USUÁRIOS / LOGIN ─────────────────────────
+let usuariosLogin = [];
+let sessaoAtual = null;
+let calMesAtual = new Date().getMonth();
+let calAnoAtual = new Date().getFullYear();
+let calDiaSel   = null;
+
+// ════════════════════════════════════════════
+// PERSISTÊNCIA
+// ════════════════════════════════════════════
+
+function salvar() {
+  try {
+    localStorage.setItem('clb_pac',    JSON.stringify(pacientes));
+    localStorage.setItem('clb_con',    JSON.stringify(contas));
+    localStorage.setItem('clb_cx',     JSON.stringify(caixa));
+    localStorage.setItem('clb_uid',    String(_uid));
+    localStorage.setItem('clb_agenda', JSON.stringify(agenda));
+    localStorage.setItem('clb_conv',   JSON.stringify(convenios));
+    localStorage.setItem('clb_est',    JSON.stringify(estoque));
+  } catch(e) {}
+}
+
+function carregar() {
+  try {
+    const p = localStorage.getItem('clb_pac');
+    const c = localStorage.getItem('clb_con');
+    const x = localStorage.getItem('clb_cx');
+    const u = localStorage.getItem('clb_uid');
+    const a = localStorage.getItem('clb_agenda');
+    const cv= localStorage.getItem('clb_conv');
+    const es= localStorage.getItem('clb_est');
+    if (p)  pacientes = JSON.parse(p);
+    if (c)  contas    = JSON.parse(c);
+    if (x)  caixa     = JSON.parse(x);
+    if (u)  _uid      = parseInt(u);
+    if (a)  agenda    = JSON.parse(a);
+    if (cv) convenios = JSON.parse(cv);
+    if (es) estoque   = JSON.parse(es);
+  } catch(e) {}
+}
+
+// ════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════
+
+function abrirModal(titulo, corpo, fnOk, labelOk) {
+  el('modal-titulo').innerHTML = titulo;
+  el('modal-corpo').innerHTML  = corpo;
+  el('modal-ok').textContent   = labelOk || 'Confirmar';
+  el('modal-ok').onclick = () => { fnOk(); fecharModal(); };
+  el('modal-overlay').style.display = 'flex';
+  setTimeout(() => { const f = el('modal-corpo').querySelector('input,select'); if(f) f.focus(); }, 120);
+}
+function fecharModal() { el('modal-overlay').style.display = 'none'; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+// ════════════════════════════════════════════
+// HEADER
+// ════════════════════════════════════════════
+
+function atualizarHeader() {
+  const saldo = caixa.reduce((a,l) => a + l.ent - l.sai, 0);
+  el('h-saldo').textContent = fmt(saldo);
+  el('h-saldo').style.color = saldo >= 0 ? '#9fffcf' : '#ffaaaa';
+  const dias  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const d     = new Date();
+  el('h-date').innerHTML = `${dias[d.getDay()]}<br/><strong>${d.getDate()} ${meses[d.getMonth()]} ${d.getFullYear()}</strong>`;
+}
+
+// ════════════════════════════════════════════
+// CAIXA DO DIA
+// ════════════════════════════════════════════
+
+function renderCaixa() {
+  const hj   = hoje();
+  const lancHj = caixa.filter(l => l.data === hj);
+  const entHj  = lancHj.reduce((a,l) => a + l.ent, 0);
+  const saiHj  = lancHj.reduce((a,l) => a + l.sai, 0);
+  const saldoTotal = caixa.reduce((a,l) => a + l.ent - l.sai, 0);
+  const consultasHj = lancHj.filter(l => l.cat === 'Consulta').length;
+
+  const atrasados  = pacientes.filter(p => p.status === 'Atrasado');
+  const contasHj   = contas.filter(c => !c.pago && c.venc === hj);
+  const pendentes  = contas.filter(c => !c.pago);
+
+  // Alertas
+  let alertas = '';
+  if (atrasados.length > 0) {
+    const v = atrasados.reduce((a,p) => a + (p.total - p.pago), 0);
+    alertas += `<div class="alerta al-vermelho"><strong>&#9888; ${atrasados.length} paciente(s) com pagamento atrasado — ${fmt(v)}</strong>${atrasados.map(p=>`<br/>&#8226; ${p.nome} — ${fmt(p.total-p.pago)} (venc. ${p.venc})`).join('')}</div>`;
+  }
+  if (contasHj.length > 0) {
+    const v = contasHj.reduce((a,c) => a + c.valor, 0);
+    alertas += `<div class="alerta al-laranja"><strong>&#128197; ${contasHj.length} conta(s) vencem hoje — ${fmt(v)}</strong>${contasHj.map(c=>`<br/>&#8226; ${c.desc}`).join('')}</div>`;
+  }
+  if (!alertas) alertas = `<div class="alerta al-verde"><strong>&#10003; Tudo em dia!</strong> Sem alertas financeiros para hoje.</div>`;
+
+  // Lançamentos de hoje
+  const listaHj = lancHj.length === 0
+    ? `<p style="color:#bbb;text-align:center;padding:18px 0;font-size:13px;">Nenhum lançamento registrado hoje ainda.</p>`
+    : [...lancHj].reverse().map(l => {
+        const e = l.ent > 0;
+        return `<div class="mov-item ${e?'ent':'sai'}">
+          <div class="mov-info">
+            <div class="desc">${l.desc}</div>
+            <div class="hora">${l.hora} &nbsp;|&nbsp; ${l.cat}</div>
+          </div>
+          <span style="font-size:15px;font-weight:800;color:${e?'var(--verde-cl)':'var(--vermelho)'};">${e?'+':'-'} ${fmt(e?l.ent:l.sai)}</span>
+          <button class="btn btn-o" style="padding:3px 8px;font-size:11px;" onclick="excluirLanc(${l.id})">&#10005;</button>
+        </div>`;
+      }).join('');
+
+  // Contas pendentes
+  const pendHtml = pendentes.length === 0
+    ? `<div class="alerta al-verde">Todas as contas do mês foram pagas!</div>`
+    : pendentes.slice(0,5).map(c => {
+        const vhj = c.venc === hj;
+        return `<div class="conta-item ${vhj?'vhoje':''}">
+          <div class="conta-info">
+            <div class="desc" style="${vhj?'color:var(--laranja);':''}">${c.desc}</div>
+            <div class="det">Vence: ${c.venc} &nbsp;|&nbsp; ${c.forma}</div>
+          </div>
+          <div class="conta-valor">${fmt(c.valor)}</div>
+          <button class="btn btn-v" style="padding:5px 12px;font-size:12px;" onclick="modalPagarConta(${c.id})">Pagar</button>
+        </div>`;
+      }).join('') + (pendentes.length > 5 ? `<p style="font-size:12px;color:#aaa;text-align:center;padding:8px;">+ ${pendentes.length-5} conta(s) pendente(s)…</p>` : '');
+
+  const d = new Date();
+  const DIAS  = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  el('caixa-corpo').innerHTML = `
+
+    <!-- Saudação -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div style="font-size:22px;font-weight:900;color:var(--verde);">${saudacao()}, Dra. Bruna!</div>
+          <div style="font-size:13px;color:#888;">${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}</div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:12px 18px;">
+            <div style="font-size:26px;font-weight:900;color:var(--verde);">${consultasHj}</div>
+            <div style="font-size:11px;color:#888;font-weight:600;">CONSULTAS HOJE</div>
+          </div>
+          <div style="text-align:center;background:#f0fdf8;border-radius:10px;padding:12px 18px;">
+            <div style="font-size:22px;font-weight:900;color:var(--verde);">${fmt(entHj)}</div>
+            <div style="font-size:11px;color:#888;font-weight:600;">ENTRADAS HOJE</div>
+          </div>
+          <div style="text-align:center;background:${saldoTotal>=0?'#edfaf5':'#fff5f5'};border-radius:10px;padding:12px 18px;">
+            <div style="font-size:22px;font-weight:900;color:${saldoTotal>=0?'var(--verde)':'var(--vermelho)'};">${fmt(saldoTotal)}</div>
+            <div style="font-size:11px;color:#888;font-weight:600;">SALDO TOTAL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas -->
+    ${alertas}
+
+    <!-- Ações Rápidas -->
+    <div class="card">
+      <div class="card-titulo" style="margin-bottom:14px;">
+        <div class="ct-left"><div class="icone icone-v">&#9998;</div> Registro Rápido</div>
+      </div>
+      <div class="grid-3">
+        <button class="btn-acao" onclick="modalConsulta()">
+          <div class="ico" style="color:var(--verde);">&#128137;</div>
+          <div class="lbl">Registrar Consulta</div>
+          <div class="sub">Atendimento particular</div>
+        </button>
+        <button class="btn-acao" onclick="modalDespesa()">
+          <div class="ico" style="color:var(--vermelho);">&#128178;</div>
+          <div class="lbl">Registrar Despesa</div>
+          <div class="sub">Gasto ou pagamento</div>
+        </button>
+        <button class="btn-acao" onclick="modalRecebimento()">
+          <div class="ico" style="color:var(--roxo);">&#128179;</div>
+          <div class="lbl">Registrar Recebimento</div>
+          <div class="sub">Planos, saldos, outros</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Movimento hoje + Contas -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-titulo">
+          <div class="ct-left"><div class="icone icone-v">&#9650;</div> Movimento de Hoje</div>
+          <div style="font-size:12px;color:#888;">
+            <span style="color:var(--verde-cl);font-weight:700;">+${fmt(entHj)}</span> &nbsp;|&nbsp;
+            <span style="color:var(--vermelho);font-weight:700;">-${fmt(saiHj)}</span>
+          </div>
+        </div>
+        ${listaHj}
+      </div>
+      <div class="card">
+        <div class="card-titulo">
+          <div class="ct-left"><div class="icone icone-l">&#128197;</div> Contas Pendentes</div>
+          <span style="font-size:12px;color:#888;">${pendentes.length}</span>
+        </div>
+        ${pendHtml}
+      </div>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════
+// MODAIS — REGISTRO RÁPIDO
+// ════════════════════════════════════════════
+
+function modalConsulta() {
+  abrirModal('&#128137; Registrar Consulta Particular',
+    `<div class="campo"><label>Nome do Paciente</label><input id="mc-nome" placeholder="Ex: Maria Silva"/></div>
+     <div class="campo"><label>Procedimento</label>
+       <select id="mc-proc">
+         <option>Consulta / Avaliação</option><option>Limpeza</option><option>Restauração</option>
+         <option>Canal</option><option>Extração</option><option>Clareamento</option>
+         <option>Prótese</option><option>Ortodontia</option><option>Outros</option>
+       </select>
+     </div>
+     <div class="grid-2">
+       <div class="campo"><label>Valor do Procedimento (R$)</label><input type="number" id="mc-total" min="0" value="0"/></div>
+       <div class="campo"><label>Valor Recebido Hoje (R$)</label><input type="number" id="mc-rec" min="0" value="0"/></div>
+     </div>
+     <div class="campo"><label>Forma de Pagamento</label>
+       <select id="mc-forma">
+         <option>Pix</option><option>Dinheiro</option><option>Cartão de Débito</option>
+         <option>Cartão de Crédito</option><option>Parcelado</option>
+       </select>
+     </div>`,
+    () => {
+      const nome  = el('mc-nome').value.trim() || 'Paciente';
+      const proc  = el('mc-proc').value;
+      const total = parseFloat(el('mc-total').value) || 0;
+      const rec   = parseFloat(el('mc-rec').value)   || total;
+      const forma = el('mc-forma').value;
+      if (rec > 0) caixa.push({ id:uid(), data:hoje(), hora:agora(), desc:`${proc} — ${nome} (${forma})`, ent:rec, sai:0, cat:'Consulta' });
+      if (total > 0) {
+        const existe = pacientes.find(p => p.nome.toLowerCase() === nome.toLowerCase());
+        if (!existe) {
+          pacientes.push({ id:uid(), nome, trat:proc, total, pago:rec, venc:'—', status:(total-rec)<=0?'Quitado':'Em dia', hist:[] });
+        } else {
+          existe.pago += rec;
+          if ((existe.total - existe.pago) <= 0) existe.status = 'Quitado';
+        }
+      }
+      atualizar();
+    }, '&#10003; Registrar');
+}
+
+function modalDespesa() {
+  abrirModal('&#128178; Registrar Despesa',
+    `<div class="campo"><label>Categoria</label>
+       <select id="md-cat" onchange="el('md-custom').style.display=this.value==='Outro'?'block':'none';">
+         <option>Materiais odontológicos</option><option>Laboratório de prótese</option>
+         <option>Energia elétrica</option><option>Água</option><option>Internet / Telefone</option>
+         <option>Material de limpeza</option><option>Arrendamento</option>
+         <option>Salário da atendente</option><option>DAS — Simples Nacional</option><option>Outro</option>
+       </select>
+     </div>
+     <div class="campo" id="md-custom" style="display:none;"><label>Descrição</label><input id="md-txt" placeholder="Descreva a despesa"/></div>
+     <div class="campo"><label>Valor (R$)</label><input type="number" id="md-valor" min="0" value="0"/></div>
+     <div class="campo"><label>Forma de Pagamento</label>
+       <select id="md-forma"><option>Pix</option><option>Boleto</option><option>Débito automático</option><option>Dinheiro</option><option>Transferência</option></select>
+     </div>`,
+    () => {
+      const cat   = el('md-cat').value;
+      const desc  = cat === 'Outro' ? (el('md-txt').value || 'Despesa') : cat;
+      const valor = parseFloat(el('md-valor').value) || 0;
+      if (valor > 0) caixa.push({ id:uid(), data:hoje(), hora:agora(), desc:`${desc} (${el('md-forma').value})`, ent:0, sai:valor, cat });
+      atualizar();
+    }, '&#10003; Registrar');
+}
+
+function modalRecebimento() {
+  abrirModal('&#128179; Registrar Recebimento',
+    `<div class="campo"><label>Descrição</label><input id="mr-desc" placeholder="Ex: Repasse OdontoPrev, Saldo Roberto…"/></div>
+     <div class="campo"><label>Valor (R$)</label><input type="number" id="mr-valor" min="0" value="0"/></div>
+     <div class="campo"><label>Forma</label>
+       <select id="mr-forma"><option>Pix</option><option>Transferência</option><option>Dinheiro</option><option>Depósito</option></select>
+     </div>`,
+    () => {
+      const desc  = el('mr-desc').value.trim() || 'Recebimento';
+      const valor = parseFloat(el('mr-valor').value) || 0;
+      if (valor > 0) caixa.push({ id:uid(), data:hoje(), hora:agora(), desc:`${desc} (${el('mr-forma').value})`, ent:valor, sai:0, cat:'Recebimento' });
+      atualizar();
+    }, '&#10003; Registrar');
+}
+
+function excluirLanc(id) {
+  if (!confirm('Excluir este lançamento?')) return;
+  caixa = caixa.filter(l => l.id !== id);
+  atualizar();
+}
+
+// ════════════════════════════════════════════
+// PACIENTES
+// ════════════════════════════════════════════
+
+function setFiltPac(f, btn) {
+  filtPac = f;
+  document.querySelectorAll('#secao-pacientes .pill').forEach(p => p.classList.remove('ativa'));
+  btn.classList.add('ativa');
+  renderPacientes();
+}
+
+function renderPacientes() {
+  const busca = (el('search-pac')?.value || '').toLowerCase();
+  const lista = pacientes.filter(p => {
+    const mb = busca === '' || p.nome.toLowerCase().includes(busca) || p.trat.toLowerCase().includes(busca);
+    const mf = filtPac === 'todos'    ? true
+             : filtPac === 'em-dia'   ? p.status === 'Em dia'
+             : filtPac === 'atrasado' ? p.status === 'Atrasado'
+             : filtPac === 'quitado'  ? p.status === 'Quitado' : true;
+    return mb && mf;
+  });
+
+  const totGeral = pacientes.reduce((a,p) => a+p.total, 0);
+  const totPago  = pacientes.reduce((a,p) => a+p.pago,  0);
+  const aberto   = totGeral - totPago;
+
+  const stats = `<div class="grid-3" style="margin-bottom:16px;">
+    <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:12px;">
+      <div style="font-size:18px;font-weight:800;color:var(--verde);">${fmt(totGeral)}</div>
+      <div style="font-size:11px;color:#888;font-weight:600;">TOTAL CONTRATADO</div>
+    </div>
+    <div style="text-align:center;background:#f0f4ff;border-radius:10px;padding:12px;">
+      <div style="font-size:18px;font-weight:800;color:var(--azul);">${fmt(totPago)}</div>
+      <div style="font-size:11px;color:#888;font-weight:600;">TOTAL RECEBIDO</div>
+    </div>
+    <div style="text-align:center;background:${aberto>0?'#fff8ec':'#edfaf5'};border-radius:10px;padding:12px;">
+      <div style="font-size:18px;font-weight:800;color:${aberto>0?'var(--laranja)':'var(--verde)'};">${fmt(aberto)}</div>
+      <div style="font-size:11px;color:#888;font-weight:600;">EM ABERTO</div>
+    </div>
+  </div>`;
+
+  if (lista.length === 0) {
+    el('lista-pac').innerHTML = stats + `<p style="color:#bbb;text-align:center;padding:20px;">Nenhum paciente encontrado.</p>`;
+    return;
+  }
+
+  const cards = lista.map(p => {
+    const ab    = p.total - p.pago;
+    const pct   = p.total > 0 ? Math.min((p.pago / p.total) * 100, 100) : 100;
+    const cor   = pct >= 100 ? 'var(--verde-cl)' : pct >= 50 ? 'var(--laranja)' : 'var(--vermelho)';
+    const badge = p.status === 'Quitado' ? 'badge-v' : p.status === 'Atrasado' ? 'badge-r' : 'badge-l';
+    return `<div class="pac-card ${p.status.toLowerCase().replace(' ','-')}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${p.foto ? `<img src="${p.foto}" class="pac-foto"/>` : `<div class="pac-foto-placeholder">👤</div>`}
+          <div class="pac-nome">${p.nome}</div>
+        </div>
+        <span class="badge ${badge}">${p.status}</span>
+      </div>
+      <div class="pac-trat">${p.trat} &nbsp;|&nbsp; Próx. venc.: ${p.venc}${p.ficha?.alergias ? ` &nbsp;|&nbsp; <span style="color:var(--vermelho);font-size:11px;font-weight:700;">⚠ ${p.ficha.alergias}</span>` : ''}</div>
+      <div class="pac-vals">
+        <div class="pac-val"><div class="v">${fmt(p.total)}</div><div class="l">TOTAL</div></div>
+        <div class="pac-val"><div class="v" style="color:var(--verde);">${fmt(p.pago)}</div><div class="l">PAGO</div></div>
+        <div class="pac-val"><div class="v" style="color:${ab>0?'var(--laranja)':'var(--verde)'};">${fmt(ab)}</div><div class="l">EM ABERTO</div></div>
+        <div class="pac-val"><div class="v" style="color:var(--azul);">${pct.toFixed(0)}%</div><div class="l">QUITADO</div></div>
+      </div>
+      <div class="barra-pag"><div class="barra-fill" style="width:${pct}%;background:${cor};"></div></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        ${p.status !== 'Quitado' ? `<button class="btn btn-v" style="padding:5px 12px;font-size:12px;" onclick="modalReceberPac(${p.id})">+ Receber Pagamento</button>` : ''}
+        <button class="btn btn-a" style="padding:5px 12px;font-size:12px;" onclick="abrirProntuario(${p.id})">📋 Prontuário</button>
+        <button class="btn btn-o" style="padding:5px 12px;font-size:12px;" onclick="modalEditarPac(${p.id})">Editar</button>
+        <button class="btn btn-r" style="padding:5px 10px;font-size:12px;" onclick="excluirPac(${p.id})">&#10005;</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el('lista-pac').innerHTML = stats + cards;
+}
+
+function modalNovoPac() {
+  abrirModal('&#128101; Novo Paciente',
+    `<div class="campo"><label>Nome do Paciente *</label><input id="np-nome" placeholder="Nome completo"/></div>
+     <div class="grid-2">
+       <div class="campo"><label>CPF</label><input id="np-cpf" placeholder="000.000.000-00" oninput="cpfMask(this)"/></div>
+       <div class="campo"><label>Telefone / WhatsApp</label><input id="np-tel" placeholder="(11) 99999-9999"/></div>
+     </div>
+     <div class="campo"><label>Tratamento</label><input id="np-trat" placeholder="Ex: Canal + Coroa"/></div>
+     <div class="grid-2">
+       <div class="campo"><label>Valor Total (R$)</label><input type="number" id="np-total" min="0" value="0"/></div>
+       <div class="campo"><label>Entrada Paga (R$)</label><input type="number" id="np-pago"  min="0" value="0"/></div>
+     </div>
+     <div class="campo"><label>Próximo Vencimento (dd/mm)</label><input id="np-venc" placeholder="Ex: 20/07"/></div>
+     <p style="font-size:11px;color:#999;margin-top:8px;">💡 Demais dados (endereço, documentos, histórico) podem ser preenchidos no Prontuário do paciente.</p>`,
+    () => {
+      const nome = el('np-nome').value.trim();
+      if (!nome) return;
+      const total = parseFloat(el('np-total').value) || 0;
+      const pago  = parseFloat(el('np-pago').value)  || 0;
+      const tel   = el('np-tel').value.replace(/\D/g,'');
+      const cpf   = el('np-cpf').value.trim();
+      pacientes.push({
+        id:uid(), nome, trat:el('np-trat').value||'—', total, pago,
+        venc:el('np-venc').value||'—', status:(total-pago)<=0?'Quitado':'Em dia',
+        hist:[], tel,
+        dados:{ cpf, rg:'', nascimento:'', sexo:'', telefone:el('np-tel').value.trim(), email:'',
+                rua:'', numero:'', bairro:'', cidade:'', uf:'', cep:'', responsavel:'', contato_emergencia:'' },
+        ficha:{ anamnese:'', alergias:'', historico_texto:'', obs:'' },
+        procs:[], docs:[]
+      });
+      atualizar();
+    }, '+ Adicionar');
+}
+
+function modalReceberPac(id) {
+  const p = pacientes.find(x => x.id === id);
+  if (!p) return;
+  const ab = p.total - p.pago;
+  abrirModal(`&#128179; Receber Pagamento — ${p.nome}`,
+    `<div style="background:#f4f7fc;border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;">
+       <strong>${p.trat}</strong><br/>
+       Total: ${fmt(p.total)} &nbsp;|&nbsp; Pago: ${fmt(p.pago)} &nbsp;|&nbsp;
+       <strong style="color:var(--laranja);">Em aberto: ${fmt(ab)}</strong>
+     </div>
+     <div class="campo"><label>Valor Recebido (R$)</label><input type="number" id="pp-val" min="0" value="${ab.toFixed(2)}"/></div>
+     <div class="campo"><label>Forma de Pagamento</label>
+       <select id="pp-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão de Débito</option><option>Cartão de Crédito</option><option>Transferência</option></select>
+     </div>
+     <div class="campo"><label>Data</label><input id="pp-data" value="${hoje()}"/></div>`,
+    () => {
+      const valor = parseFloat(el('pp-val').value) || 0;
+      const forma = el('pp-forma').value;
+      const data  = el('pp-data').value || hoje();
+      if (valor <= 0) return;
+      p.pago += valor;
+      if ((p.total - p.pago) <= 0) { p.status = 'Quitado'; p.pago = p.total; }
+      p.hist.push({ data, valor, forma });
+      caixa.push({ id:uid(), data, hora:agora(), desc:`Pagamento — ${p.nome} (${forma})`, ent:valor, sai:0, cat:'Recebimento' });
+      atualizar();
+    }, '&#10003; Confirmar');
+}
+
+function modalEditarPac(id) {
+  const p = pacientes.find(x => x.id === id);
+  if (!p) return;
+  abrirModal(`&#9998; Editar — ${p.nome}`,
+    `<div class="campo"><label>Nome</label><input id="ep-nome" value="${p.nome}"/></div>
+     <div class="campo"><label>Tratamento</label><input id="ep-trat" value="${p.trat}"/></div>
+     <div class="grid-2">
+       <div class="campo"><label>Valor Total (R$)</label><input type="number" id="ep-total" value="${p.total}"/></div>
+       <div class="campo"><label>Valor Pago (R$)</label><input type="number" id="ep-pago" value="${p.pago}"/></div>
+     </div>
+     <div class="campo"><label>Vencimento (dd/mm)</label><input id="ep-venc" value="${p.venc}"/></div>
+     <div class="campo"><label>Status</label>
+       <select id="ep-status">
+         <option ${p.status==='Em dia'  ?'selected':''}>Em dia</option>
+         <option ${p.status==='Atrasado'?'selected':''}>Atrasado</option>
+         <option ${p.status==='Quitado' ?'selected':''}>Quitado</option>
+       </select>
+     </div>`,
+    () => {
+      p.nome   = el('ep-nome').value.trim() || p.nome;
+      p.trat   = el('ep-trat').value || p.trat;
+      p.total  = parseFloat(el('ep-total').value) || p.total;
+      p.pago   = parseFloat(el('ep-pago').value)  || p.pago;
+      p.venc   = el('ep-venc').value || p.venc;
+      p.status = el('ep-status').value;
+      atualizar();
+    }, '&#10003; Salvar');
+}
+
+function excluirPac(id) {
+  if (!confirm('Excluir este paciente?')) return;
+  pacientes = pacientes.filter(p => p.id !== id);
+  atualizar();
+}
+
+// ════════════════════════════════════════════
+// CONTAS A PAGAR
+// ════════════════════════════════════════════
+
+function setFiltConta(f, btn) {
+  filtConta = f;
+  document.querySelectorAll('#filtros-conta .pill').forEach(p => p.classList.remove('ativa'));
+  btn.classList.add('ativa');
+  renderContas();
+}
+
+function renderContas() {
+  const hj = hoje();
+  let lista = [...contas];
+  if (filtConta === 'pendente') lista = lista.filter(c => !c.pago);
+  if (filtConta === 'hoje')     lista = lista.filter(c => !c.pago && c.venc === hj);
+  if (filtConta === 'paga')     lista = lista.filter(c =>  c.pago);
+
+  const totPend = contas.filter(c=>!c.pago).reduce((a,c)=>a+c.valor,0);
+  const totPago = contas.filter(c=> c.pago).reduce((a,c)=>a+c.valor,0);
+
+  let html = `<div class="grid-2" style="margin-bottom:16px;">
+    <div style="text-align:center;background:#fff8ec;border-radius:10px;padding:12px;">
+      <div style="font-size:18px;font-weight:800;color:var(--laranja);">${fmt(totPend)}</div>
+      <div style="font-size:11px;color:#888;font-weight:600;">PENDENTE</div>
+    </div>
+    <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:12px;">
+      <div style="font-size:18px;font-weight:800;color:var(--verde);">${fmt(totPago)}</div>
+      <div style="font-size:11px;color:#888;font-weight:600;">PAGO</div>
+    </div>
+  </div>`;
+
+  if (lista.length === 0) {
+    el('lista-contas').innerHTML = html + `<p style="color:#bbb;text-align:center;padding:20px;">Nenhuma conta nesta categoria.</p>`;
+    return;
+  }
+
+  const pend = lista.filter(c=>!c.pago).sort((a,b)=>a.venc.localeCompare(b.venc));
+  const paga = lista.filter(c=> c.pago);
+
+  html += [...pend, ...paga].map(c => {
+    const vhj   = !c.pago && c.venc === hj;
+    const badge = c.pago ? 'badge-v' : vhj ? 'badge-l' : 'badge-a';
+    const st    = c.pago ? 'Paga' : vhj ? 'Vence hoje' : 'Pendente';
+    return `<div class="conta-item ${c.pago?'pago':''} ${vhj?'vhoje':''}">
+      <div class="conta-info">
+        <div class="desc">${c.desc}</div>
+        <div class="det">Vence: ${c.venc} &nbsp;|&nbsp; ${c.forma} &nbsp;|&nbsp; ${c.cat}</div>
+      </div>
+      <div class="conta-valor">${fmt(c.valor)}</div>
+      <span class="badge ${badge}">${st}</span>
+      ${!c.pago
+        ? `<button class="btn btn-v" style="padding:5px 12px;font-size:12px;" onclick="modalPagarConta(${c.id})">Pagar</button>`
+        : `<button class="btn btn-o" style="padding:5px 12px;font-size:12px;" onclick="desfazerConta(${c.id})">Desfazer</button>`}
+      <button class="btn btn-o" style="padding:5px 8px;font-size:12px;" onclick="excluirConta(${c.id})">&#10005;</button>
+    </div>`;
+  }).join('');
+
+  el('lista-contas').innerHTML = html;
+}
+
+function modalPagarConta(id) {
+  const c = contas.find(x => x.id === id);
+  if (!c) return;
+  abrirModal('&#10003; Confirmar Pagamento',
+    `<div style="background:#f4f7fc;border-radius:8px;padding:14px;margin-bottom:16px;">
+       <strong>${c.desc}</strong><br/>
+       Valor: <strong>${fmt(c.valor)}</strong> &nbsp;|&nbsp; Vencimento: ${c.venc}
+     </div>
+     <div class="campo"><label>Data do Pagamento</label><input id="cp-data" value="${hoje()}"/></div>
+     <div class="campo"><label>Forma de Pagamento</label>
+       <select id="cp-forma"><option>${c.forma}</option><option>Pix</option><option>Boleto</option><option>Dinheiro</option><option>Transferência</option></select>
+     </div>`,
+    () => {
+      const data  = el('cp-data').value  || hoje();
+      const forma = el('cp-forma').value;
+      c.pago = true;
+      caixa.push({ id:uid(), data, hora:agora(), desc:`${c.desc} (${forma})`, ent:0, sai:c.valor, cat:c.cat });
+      atualizar();
+    }, '&#10003; Confirmar Pagamento');
+}
+
+function desfazerConta(id) {
+  if (!confirm('Desfazer este pagamento?')) return;
+  const c = contas.find(x => x.id === id);
+  if (c) c.pago = false;
+  atualizar();
+}
+
+function excluirConta(id) {
+  if (!confirm('Excluir esta conta?')) return;
+  contas = contas.filter(c => c.id !== id);
+  atualizar();
+}
+
+function modalNovaConta() {
+  abrirModal('&#128197; Nova Conta a Pagar',
+    `<div class="campo"><label>Descrição</label><input id="nc-desc" placeholder="Ex: Laboratório Rio Dental"/></div>
+     <div class="campo"><label>Categoria</label>
+       <select id="nc-cat"><option>Fixo</option><option>Variável</option><option>Imposto</option><option>Outro</option></select>
+     </div>
+     <div class="campo"><label>Valor (R$)</label><input type="number" id="nc-valor" min="0" value="0"/></div>
+     <div class="campo"><label>Vencimento (dd/mm)</label><input id="nc-venc" placeholder="Ex: 25/07"/></div>
+     <div class="campo"><label>Forma de Pagamento</label>
+       <select id="nc-forma"><option>Pix</option><option>Boleto</option><option>Débito automático</option><option>Transferência</option><option>Dinheiro</option></select>
+     </div>`,
+    () => {
+      const desc = el('nc-desc').value.trim();
+      if (!desc) return;
+      contas.push({ id:uid(), desc, cat:el('nc-cat').value, valor:parseFloat(el('nc-valor').value)||0,
+        venc:el('nc-venc').value||'—', forma:el('nc-forma').value, pago:false });
+      atualizar();
+    }, '+ Adicionar');
+}
+
+// ════════════════════════════════════════════
+// FLUXO DE CAIXA
+// ════════════════════════════════════════════
+
+function renderFluxo() {
+  const ord = [...caixa].sort((a,b) => {
+    const [da,ma] = a.data.split('/').map(Number);
+    const [db,mb] = b.data.split('/').map(Number);
+    return ma !== mb ? ma - mb : da - db;
+  });
+
+  // Agrupar por dia
+  const porDia = {};
+  ord.forEach(l => { if (!porDia[l.data]) porDia[l.data] = []; porDia[l.data].push(l); });
+
+  let saldo = 0, totE = 0, totS = 0;
+  let html = `<div style="overflow-x:auto;"><table class="flux-tabela">
+    <thead><tr><th>Data</th><th>Hora</th><th>Descrição</th><th>Categoria</th><th>Entrada</th><th>Saída</th><th>Saldo</th><th></th></tr></thead>
+    <tbody>`;
+
+  Object.entries(porDia).forEach(([data, lans]) => {
+    const eD = lans.reduce((a,l)=>a+l.ent,0);
+    const sD = lans.reduce((a,l)=>a+l.sai,0);
+    html += `<tr style="background:#d4f5e5;">
+      <td colspan="4" style="font-weight:700;color:var(--verde);font-size:12px;">&#9632; ${data}</td>
+      <td style="color:var(--verde);font-weight:700;">${eD>0?fmt(eD):'—'}</td>
+      <td style="color:var(--vermelho);font-weight:700;">${sD>0?fmt(sD):'—'}</td>
+      <td colspan="2"></td>
+    </tr>`;
+    lans.forEach(l => {
+      totE += l.ent; totS += l.sai;
+      saldo += l.ent - l.sai;
+      const e = l.ent > 0;
+      html += `<tr>
+        <td>${l.data}</td>
+        <td style="color:#aaa;font-size:12px;">${l.hora}</td>
+        <td>${l.desc}</td>
+        <td><span class="badge badge-a" style="font-size:11px;">${l.cat}</span></td>
+        <td style="color:var(--verde);font-weight:${e?'700':'400'}">${e?fmt(l.ent):'—'}</td>
+        <td style="color:var(--vermelho);font-weight:${!e?'700':'400'}">${!e?fmt(l.sai):'—'}</td>
+        <td style="font-weight:700;color:${saldo>=0?'var(--verde)':'var(--vermelho)'};">${fmt(saldo)}</td>
+        <td><button class="btn btn-o" style="padding:3px 8px;font-size:11px;" onclick="excluirLanc(${l.id})">&#10005;</button></td>
+      </tr>`;
+    });
+  });
+
+  html += `</tbody><tfoot><tr>
+    <td colspan="4">TOTAIS</td>
+    <td>${fmt(totE)}</td><td>${fmt(totS)}</td>
+    <td style="color:${saldo>=0?'#9fffcf':'#ff9999'};">${fmt(saldo)}</td><td></td>
+  </tr></tfoot></table></div>`;
+
+  el('fluxo-corpo').innerHTML = html;
+}
+
+function modalNovoLanc() {
+  abrirModal('&#8651; Novo Lançamento Manual',
+    `<div class="grid-2">
+       <div class="campo"><label>Data (dd/mm)</label><input id="nl-data" value="${hoje()}"/></div>
+       <div class="campo"><label>Tipo</label>
+         <select id="nl-tipo" onchange="el('nl-e').style.display=this.value==='ent'?'block':'none';el('nl-s').style.display=this.value==='sai'?'block':'none';">
+           <option value="ent">Entrada</option><option value="sai">Saída</option>
+         </select>
+       </div>
+     </div>
+     <div class="campo"><label>Descrição</label><input id="nl-desc" placeholder="Ex: Consultas do dia"/></div>
+     <div class="campo"><label>Categoria</label>
+       <select id="nl-cat"><option>Consulta</option><option>Recebimento</option><option>Fixo</option><option>Variável</option><option>Imposto</option><option>Saldo</option><option>Outro</option></select>
+     </div>
+     <div class="campo" id="nl-e"><label>Valor de Entrada (R$)</label><input type="number" id="nl-ve" min="0" value="0"/></div>
+     <div class="campo" id="nl-s" style="display:none;"><label>Valor de Saída (R$)</label><input type="number" id="nl-vs" min="0" value="0"/></div>`,
+    () => {
+      const desc = el('nl-desc').value.trim();
+      if (!desc) return;
+      const tipo = el('nl-tipo').value;
+      const ent  = tipo==='ent' ? (parseFloat(el('nl-ve').value)||0) : 0;
+      const sai  = tipo==='sai' ? (parseFloat(el('nl-vs').value)||0) : 0;
+      caixa.push({ id:uid(), data:el('nl-data').value||hoje(), hora:agora(), desc, ent, sai, cat:el('nl-cat').value });
+      atualizar();
+    }, '+ Adicionar');
+}
+
+// ════════════════════════════════════════════
+// FECHAMENTO DO DIA
+// ════════════════════════════════════════════
+
+function renderFechamento() {
+  const hj     = hoje();
+  const lancHj = caixa.filter(l => l.data === hj);
+  const entHj  = lancHj.reduce((a,l)=>a+l.ent, 0);
+  const saiHj  = lancHj.reduce((a,l)=>a+l.sai, 0);
+  const saldo  = caixa.reduce((a,l)=>a+l.ent-l.sai, 0);
+
+  const totRec  = pacientes.reduce((a,p)=>a+(p.total-p.pago), 0);
+  const totPend = contas.filter(c=>!c.pago).reduce((a,c)=>a+c.valor, 0);
+
+  // Por categoria
+  const cats = {};
+  caixa.forEach(l => {
+    if (!cats[l.cat]) cats[l.cat] = {e:0,s:0};
+    cats[l.cat].e += l.ent; cats[l.cat].s += l.sai;
+  });
+
+  const d = new Date();
+  const DIAS  = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  el('fechamento-corpo').innerHTML = `
+
+    <!-- Cabeçalho -->
+    <div class="card" style="background:linear-gradient(135deg,#0d3d2e,#1a6b4a,#27ae60);color:#fff;margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:20px;font-weight:900;margin-bottom:4px;">Fechamento do Dia</div>
+          <div style="font-size:13px;opacity:.8;">${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()} &nbsp;|&nbsp; ${agora()}</div>
+        </div>
+        <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.4);" onclick="window.print()">&#128196; Imprimir / PDF</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="fecha-kpi">
+        <div class="fkv">${fmt(entHj)}</div>
+        <div class="fkl">Entradas Hoje</div>
+      </div>
+      <div class="fecha-kpi r">
+        <div class="fkv">${fmt(saiHj)}</div>
+        <div class="fkl">Saídas Hoje</div>
+      </div>
+      <div class="fecha-kpi" style="border-top-color:${saldo>=0?'var(--verde)':'var(--vermelho)'};">
+        <div class="fkv" style="color:${saldo>=0?'var(--verde)':'var(--vermelho)'};">${fmt(saldo)}</div>
+        <div class="fkl">Saldo Total em Caixa</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Lançamentos do dia -->
+      <div class="card">
+        <div class="card-titulo"><div class="ct-left"><div class="icone icone-v">&#9650;</div> Lançamentos de Hoje</div></div>
+        ${lancHj.length === 0
+          ? `<p style="color:#bbb;font-size:13px;">Nenhum lançamento hoje.</p>`
+          : lancHj.map(l => {
+              const e = l.ent > 0;
+              return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px;">
+                <div><div style="font-weight:600;">${l.desc}</div><div style="font-size:11px;color:#aaa;">${l.hora} | ${l.cat}</div></div>
+                <span style="font-weight:800;color:${e?'var(--verde)':'var(--vermelho)'};">${e?'+':'-'}${fmt(e?l.ent:l.sai)}</span>
+              </div>`;
+            }).join('')}
+      </div>
+
+      <!-- Posição financeira -->
+      <div class="card">
+        <div class="card-titulo"><div class="ct-left"><div class="icone icone-l">&#9879;</div> Posição Financeira</div></div>
+        <div style="background:#edfaf5;border-radius:8px;padding:14px;margin-bottom:14px;">
+          <div style="font-size:11px;color:#888;margin-bottom:2px;">SALDO EM CAIXA</div>
+          <div style="font-size:28px;font-weight:900;color:var(--verde);">${fmt(saldo)}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px;">
+          <span>A receber de pacientes</span>
+          <strong style="color:var(--laranja);">${fmt(totRec)}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px;">
+          <span>Contas pendentes</span>
+          <strong style="color:var(--vermelho);">${fmt(totPend)}</strong>
+        </div>
+        <div style="margin-top:14px;background:#f4f7fc;border-radius:8px;padding:12px;">
+          <div style="font-size:12px;color:#888;margin-bottom:4px;">POSIÇÃO REAL PROJETADA</div>
+          <div style="font-size:22px;font-weight:900;color:${(saldo+totRec-totPend)>=0?'var(--verde)':'var(--vermelho)'};">${fmt(saldo+totRec-totPend)}</div>
+          <div style="font-size:11px;color:#aaa;">caixa + a receber − pendentes</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Por categoria -->
+    <div class="card">
+      <div class="card-titulo"><div class="ct-left"><div class="icone icone-a">&#9632;</div> Por Categoria</div></div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead><tr>
+            <th style="background:var(--verde);color:#fff;padding:8px 12px;text-align:left;">Categoria</th>
+            <th style="background:var(--verde);color:#fff;padding:8px 12px;text-align:right;">Entradas</th>
+            <th style="background:var(--verde);color:#fff;padding:8px 12px;text-align:right;">Saídas</th>
+            <th style="background:var(--verde);color:#fff;padding:8px 12px;text-align:right;">Líquido</th>
+          </tr></thead>
+          <tbody>
+            ${Object.entries(cats).map(([cat,v],i) => `
+              <tr style="background:${i%2===0?'#f7faf7':'#fff'}">
+                <td style="padding:8px 12px;">${cat}</td>
+                <td style="padding:8px 12px;text-align:right;color:var(--verde);font-weight:700;">${v.e>0?fmt(v.e):'—'}</td>
+                <td style="padding:8px 12px;text-align:right;color:var(--vermelho);font-weight:700;">${v.s>0?fmt(v.s):'—'}</td>
+                <td style="padding:8px 12px;text-align:right;font-weight:700;color:${(v.e-v.s)>=0?'var(--verde)':'var(--vermelho)'};">${fmt(v.e-v.s)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;padding:14px;border:1.5px dashed var(--verde);border-radius:8px;">
+        <div style="font-size:12px;font-weight:700;color:#555;margin-bottom:6px;">Observações do Fechamento</div>
+        <textarea id="obs-fechamento" style="width:100%;border:none;outline:none;font-family:inherit;font-size:13px;resize:vertical;min-height:60px;background:transparent;color:#555;" placeholder="Anote agendamentos, pendências, recados para o próximo dia…"></textarea>
+      </div>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════
+// ABAS — lista mestre
+// ════════════════════════════════════════════
+
+const ABAS_LISTA = [
+  { id:'caixa',      label:'■ Caixa do Dia' },
+  { id:'agenda',     label:'📅 Agenda' },
+  { id:'pacientes',  label:'👥 Pacientes' },
+  { id:'convenios',  label:'🏥 Convênios' },
+  { id:'estoque',    label:'📦 Estoque' },
+  { id:'contas',     label:'💲 Contas a Pagar' },
+  { id:'fluxo',      label:'⇋ Fluxo de Caixa' },
+  { id:'fechamento', label:'📋 Fechamento' },
+  { id:'bpo',        label:'📈 BPO Financeiro' },
+  { id:'config',     label:'⚙ Config' },
+];
+
+function aplicarPermissoesAbas() {
+  const user = usuariosLogin.find(u => u.id === sessaoAtual.id);
+  // Admin ou usuário sem restrição definida: vê todas as abas
+  const permitidas = (user?.perfil === 'Admin' || !user?.abas)
+    ? ABAS_LISTA.map(a => a.id)
+    : user.abas;
+
+  let primeiraVisivel = null;
+  document.querySelectorAll('.aba[data-aba]').forEach(el => {
+    const nome = el.dataset.aba;
+    const visivel = permitidas.includes(nome);
+    el.style.display = visivel ? '' : 'none';
+    if (visivel && !primeiraVisivel) primeiraVisivel = el;
+  });
+
+  // Se a aba atualmente ativa ficou oculta, vai para a primeira visível
+  const abaAtivaEl = document.querySelector('.aba.ativa');
+  if (abaAtivaEl && abaAtivaEl.style.display === 'none' && primeiraVisivel) {
+    primeiraVisivel.click();
+  }
+}
+
+// ════════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════════
+
+function verificarLogin() {
+  const u = localStorage.getItem('clb_usr');
+  usuariosLogin = u ? JSON.parse(u) : [{ id:1, nome:'Dra. Bruna', perfil:'Admin', senha: btoa('1234') }];
+  if (!u) localStorage.setItem('clb_usr', JSON.stringify(usuariosLogin));
+  // Preenche select com usuários
+  const sel = el('login-nome');
+  sel.innerHTML = usuariosLogin.map(u => `<option value="${u.id}">${u.nome} (${u.perfil})</option>`).join('');
+  // Verifica sessão
+  const s = sessionStorage.getItem('clb_sessao');
+  if (s) { sessaoAtual = JSON.parse(s); iniciarApp(); return; }
+  el('login-overlay').style.display = 'flex';
+}
+
+function fazerLogin() {
+  const uid_sel = parseInt(el('login-nome').value);
+  const senha = el('login-senha').value;
+  const user = usuariosLogin.find(u => u.id === uid_sel && u.senha === btoa(senha));
+  if (!user) { el('login-erro').textContent = 'Senha incorreta. Tente novamente.'; el('login-senha').focus(); return; }
+  sessaoAtual = { id: user.id, nome: user.nome, perfil: user.perfil };
+  sessionStorage.setItem('clb_sessao', JSON.stringify(sessaoAtual));
+  el('login-overlay').style.display = 'none';
+  iniciarApp();
+}
+
+function fazerLogout() {
+  sessionStorage.removeItem('clb_sessao');
+  sessaoAtual = null;
+  el('login-senha').value = '';
+  el('login-erro').textContent = '';
+  el('login-overlay').style.display = 'flex';
+}
+
+function iniciarApp() {
+  el('h-usuario').textContent = sessaoAtual ? sessaoAtual.nome : '';
+  carregar();
+  atualizarHeader();
+  aplicarPermissoesAbas();
+  renderCaixa();
+}
+
+// ════════════════════════════════════════════
+// AGENDA
+// ════════════════════════════════════════════
+
+function renderAgenda() {
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const DIAS  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const ano = calAnoAtual, mes = calMesAtual;
+  const hoje_str = hoje();
+
+  // Monta calendário
+  const primeiroDia = new Date(ano, mes, 1).getDay();
+  const totalDias   = new Date(ano, mes+1, 0).getDate();
+  const ultimoDia   = new Date(ano, mes, totalDias).getDay();
+
+  // Índice de consultas por dia: '05/07' → [ag1, ag2]
+  const porDia = {};
+  agenda.forEach(ag => {
+    if (!porDia[ag.data]) porDia[ag.data] = [];
+    porDia[ag.data].push(ag);
+  });
+
+  let celulas = '';
+  // células vazias antes do dia 1
+  for (let i = 0; i < primeiroDia; i++) celulas += `<div class="cal-dia outro-mes"></div>`;
+  for (let d = 1; d <= totalDias; d++) {
+    const dd  = String(d).padStart(2,'0');
+    const mm  = String(mes+1).padStart(2,'0');
+    const key = `${dd}/${mm}`;
+    const ags = porDia[key] || [];
+    const isHoje = key === hoje_str;
+    const isSel  = key === calDiaSel;
+    const dots   = ags.map(a => `<div class="cal-dot ${a.status==='Agendado'?'ag':a.status==='Confirmado'?'cf':a.status==='Cancelado'?'cn':'re'}"></div>`).join('');
+    celulas += `<div class="cal-dia${isHoje?' hoje':''}${isSel?' selecionado':''}" onclick="selDia('${key}')">
+      <div class="cal-num">${d}</div>
+      <div class="cal-dots">${dots}</div>
+    </div>`;
+  }
+  // células vazias após o último dia
+  for (let i = ultimoDia; i < 6; i++) celulas += `<div class="cal-dia outro-mes"></div>`;
+
+  // Lista de agendamentos do dia selecionado (ou hoje)
+  const diaFiltro = calDiaSel || hoje_str;
+  const agsDia = agenda.filter(a => a.data === diaFiltro).sort((a,b)=>a.hora.localeCompare(b.hora));
+
+  const labelDia = calDiaSel ? `Agendamentos de ${calDiaSel}` : `Agendamentos de Hoje (${hoje_str})`;
+
+  const listaAgs = agsDia.length === 0
+    ? `<p style="color:#bbb;text-align:center;padding:20px;font-size:13px;">Nenhum agendamento para ${diaFiltro}.</p>`
+    : agsDia.map(ag => {
+        const badge = ag.status==='Agendado'?'badge-ag':ag.status==='Confirmado'?'badge-cf':ag.status==='Cancelado'?'badge-cn':'badge-re';
+        const convNome = convenios.find(c=>c.id===ag.convId)?.nome || ag.conv || 'Particular';
+        return `<div class="agenda-card">
+          <div class="agenda-hora">${ag.hora}<small>HORA</small></div>
+          <div class="agenda-info">
+            <div class="agenda-pac">${ag.pacNome}</div>
+            <div class="agenda-det">${ag.proc} &nbsp;|&nbsp; ${convNome}</div>
+            ${ag.obs ? `<div style="font-size:11px;color:#aaa;margin-top:2px;">${ag.obs}</div>` : ''}
+          </div>
+          <div class="agenda-acoes">
+            <span class="badge ${badge}" style="font-size:11px;">${ag.status}</span>
+            ${ag.tel ? `<button class="btn" style="background:#25d366;color:#fff;padding:5px 10px;font-size:12px;" onclick="enviarWhatsApp(${ag.id})" title="Enviar lembrete">💬</button>` : ''}
+            <button class="btn btn-o" style="padding:5px 10px;font-size:11px;" onclick="modalEditarAg(${ag.id})">✎</button>
+            <button class="btn btn-r" style="padding:5px 8px;font-size:11px;" onclick="excluirAg(${ag.id})">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+
+  // Total do mês
+  const totalMes = Object.values(porDia).reduce((a,v)=>a+v.length,0);
+
+  el('agenda-corpo').innerHTML = `
+    <div class="cal-header">
+      <button class="cal-nav" onclick="mudarMes(-1)">&#9664;</button>
+      <div class="cal-mes-ano">${MESES[mes]} ${ano} &nbsp;<span style="font-size:13px;font-weight:600;color:#888;">(${totalMes} agendamentos)</span></div>
+      <button class="cal-nav" onclick="mudarMes(1)">&#9654;</button>
+    </div>
+    <div class="cal-grid">
+      ${DIAS.map(d=>`<div class="cal-dia-lbl">${d}</div>`).join('')}
+      ${celulas}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;margin-top:4px;">
+      <div style="font-size:14px;font-weight:700;color:var(--verde);">${labelDia}</div>
+      ${calDiaSel ? `<button class="btn btn-o" style="font-size:12px;padding:4px 12px;" onclick="calDiaSel=null;renderAgenda()">Ver Hoje</button>` : ''}
+    </div>
+    ${listaAgs}
+  `;
+}
+
+function selDia(data) { calDiaSel = calDiaSel === data ? null : data; renderAgenda(); }
+function mudarMes(d)  { calMesAtual += d; if (calMesAtual>11){calMesAtual=0;calAnoAtual++;} if (calMesAtual<0){calMesAtual=11;calAnoAtual--;} renderAgenda(); }
+
+function modalNovoAgendamento() {
+  const convOpts = convenios.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+  const dataDefault = calDiaSel || hoje();
+  abrirModal('📅 Novo Agendamento',
+    `<div class="grid-2">
+       <div class="campo"><label>Data (dd/mm)</label><input id="na-data" value="${dataDefault}"/></div>
+       <div class="campo"><label>Horário</label><input id="na-hora" type="time" value="08:00"/></div>
+     </div>
+     <div class="campo"><label>Nome do Paciente</label><input id="na-pac" placeholder="Nome completo"/></div>
+     <div class="campo"><label>WhatsApp (com DDD)</label><input id="na-tel" placeholder="21 9xxxx-xxxx" type="tel"/></div>
+     <div class="campo"><label>Procedimento</label>
+       <select id="na-proc">
+         <option>Consulta / Avaliação</option><option>Limpeza</option><option>Restauração</option>
+         <option>Canal</option><option>Extração</option><option>Clareamento</option>
+         <option>Prótese</option><option>Ortodontia</option><option>Implante</option><option>Outros</option>
+       </select>
+     </div>
+     <div class="campo"><label>Convênio</label><select id="na-conv">${convOpts}</select></div>
+     <div class="campo"><label>Observações</label><input id="na-obs" placeholder="Anestesia especial, alergias…"/></div>`,
+    () => {
+      const pacNome = el('na-pac').value.trim();
+      if (!pacNome) return;
+      const hora = el('na-hora').value.replace(':','h') || '08h00';
+      agenda.push({ id:uid(), data:el('na-data').value, hora, pacNome, tel:el('na-tel').value.replace(/\D/g,''),
+        proc:el('na-proc').value, convId:parseInt(el('na-conv').value), conv:convenios.find(c=>c.id===parseInt(el('na-conv').value))?.nome||'Particular',
+        status:'Agendado', obs:el('na-obs').value });
+      calDiaSel = el('na-data').value;
+      atualizar();
+    }, '+ Agendar');
+}
+
+function modalEditarAg(id) {
+  const ag = agenda.find(a=>a.id===id); if (!ag) return;
+  const statOpts = ['Agendado','Confirmado','Cancelado','Realizado'].map(s=>`<option ${ag.status===s?'selected':''}>${s}</option>`).join('');
+  abrirModal(`✎ Editar — ${ag.pacNome}`,
+    `<div class="grid-2">
+       <div class="campo"><label>Data</label><input id="ea-data" value="${ag.data}"/></div>
+       <div class="campo"><label>Horário</label><input id="ea-hora" value="${ag.hora}"/></div>
+     </div>
+     <div class="campo"><label>Status</label><select id="ea-status">${statOpts}</select></div>
+     <div class="campo"><label>WhatsApp</label><input id="ea-tel" value="${ag.tel||''}"/></div>
+     <div class="campo"><label>Observações</label><input id="ea-obs" value="${ag.obs||''}"/></div>`,
+    () => {
+      ag.data = el('ea-data').value; ag.hora = el('ea-hora').value;
+      ag.status = el('ea-status').value; ag.tel = el('ea-tel').value.replace(/\D/g,'');
+      ag.obs = el('ea-obs').value; atualizar();
+    }, '✔ Salvar');
+}
+
+function excluirAg(id) { if(!confirm('Excluir agendamento?')) return; agenda=agenda.filter(a=>a.id!==id); atualizar(); }
+
+function enviarWhatsApp(id) {
+  const ag = agenda.find(a=>a.id===id); if (!ag) return;
+  const msg = `Olá ${ag.pacNome}! 😊\n\nLembramos de sua consulta agendada na *Clínica Odontológica Dra. Bruna*:\n\n📅 Data: ${ag.data}\n⏰ Horário: ${ag.hora}\n🦷 Procedimento: ${ag.proc}\n\nQualquer dúvida, estamos à disposição!\n_Nova Iguaçu, RJ_`;
+  window.open(`https://wa.me/55${ag.tel}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ════════════════════════════════════════════
+// CONVÊNIOS
+// ════════════════════════════════════════════
+
+function renderConvenios() {
+  if (convenios.length === 0) {
+    el('convenios-corpo').innerHTML = `<p style="color:#bbb;text-align:center;padding:20px;">Nenhum convênio cadastrado.</p>`;
+    return;
+  }
+  el('convenios-corpo').innerHTML = convenios.map(c => {
+    const procs = c.procs.length === 0
+      ? `<p style="color:#bbb;font-size:12px;padding:8px 0;">Nenhum procedimento cadastrado.</p>`
+      : c.procs.map((p,i) => `<div class="conv-proc-row">
+          <span>${p.nome}</span>
+          <span style="font-weight:700;color:${p.valor>0?'var(--verde)':'#aaa'};">${p.valor>0?fmt(p.valor):'Coparticipação'}</span>
+          <button class="btn btn-o" style="padding:2px 7px;font-size:11px;" onclick="excluirProc(${c.id},${i})">✕</button>
+        </div>`).join('');
+    return `<div class="conv-card">
+      <div class="conv-header">
+        <div class="conv-badge" style="background:${c.cor};">${c.nome}</div>
+        <div style="flex:1;font-size:13px;color:#888;">${c.procs.length} procedimento(s)</div>
+        <button class="btn btn-v" style="padding:5px 12px;font-size:12px;" onclick="modalNovoProc(${c.id})">+ Procedimento</button>
+        <button class="btn btn-r" style="padding:5px 10px;font-size:12px;" onclick="excluirConvenio(${c.id})">✕</button>
+      </div>
+      ${procs}
+    </div>`;
+  }).join('');
+}
+
+function modalNovoConvenio() {
+  abrirModal('🏥 Novo Convênio',
+    `<div class="campo"><label>Nome do Convênio</label><input id="nconv-nome" placeholder="Ex: Bradesco Dental"/></div>
+     <div class="campo"><label>Cor identificadora</label>
+       <select id="nconv-cor">
+         <option value="#1a6b4a">Verde (Particular)</option><option value="#1a5f8a">Azul</option>
+         <option value="#7b3fb0">Roxo</option><option value="#e07b1a">Laranja</option>
+         <option value="#c0392b">Vermelho</option><option value="#2c3e50">Cinza escuro</option>
+       </select>
+     </div>`,
+    () => {
+      const nome = el('nconv-nome').value.trim(); if (!nome) return;
+      convenios.push({ id:uid(), nome, cor:el('nconv-cor').value, procs:[] });
+      atualizar();
+    }, '+ Adicionar');
+}
+
+function modalNovoProc(convId) {
+  abrirModal('+ Novo Procedimento',
+    `<div class="campo"><label>Nome do Procedimento</label><input id="np-proc" placeholder="Ex: Restauração composta"/></div>
+     <div class="campo"><label>Valor cobrado (R$) — 0 = coparticipação</label><input type="number" id="np-val" min="0" value="0"/></div>`,
+    () => {
+      const c = convenios.find(x=>x.id===convId); if (!c) return;
+      const nome = el('np-proc').value.trim(); if (!nome) return;
+      c.procs.push({ nome, valor: parseFloat(el('np-val').value)||0 });
+      atualizar();
+    }, '+ Adicionar');
+}
+
+function excluirProc(convId, idx) { const c=convenios.find(x=>x.id===convId); if(c) c.procs.splice(idx,1); atualizar(); }
+function excluirConvenio(id) { if(!confirm('Excluir convênio?')) return; convenios=convenios.filter(c=>c.id!==id); atualizar(); }
+
+// ════════════════════════════════════════════
+// ESTOQUE
+// ════════════════════════════════════════════
+
+function renderEstoque() {
+  const criticos = estoque.filter(i=>i.qtd<=0);
+  const atencao  = estoque.filter(i=>i.qtd>0 && i.qtd<=i.min);
+
+  let alerta = '';
+  if (criticos.length) alerta += `<div class="alerta al-vermelho"><strong>⚠ ${criticos.length} item(s) zerado(s):</strong> ${criticos.map(i=>i.nome).join(', ')}</div>`;
+  if (atencao.length)  alerta += `<div class="alerta al-laranja"><strong>⚠ ${atencao.length} item(s) abaixo do mínimo:</strong> ${atencao.map(i=>i.nome).join(', ')}</div>`;
+  if (!alerta)         alerta  = `<div class="alerta al-verde"><strong>✔ Estoque ok!</strong> Todos os itens acima do mínimo.</div>`;
+
+  const linhas = [...estoque].sort((a,b)=>a.cat.localeCompare(b.cat)||a.nome.localeCompare(b.nome)).map(i => {
+    const st = i.qtd <= 0 ? 'critico' : i.qtd <= i.min ? 'atencao' : 'ok';
+    return `<div class="est-row ${st}">
+      <div style="flex:1;">
+        <div class="est-nome">${i.nome}</div>
+        <div class="est-cat">${i.cat}</div>
+      </div>
+      <div class="est-qtd ${st}">${i.qtd}</div>
+      <div class="est-min">mín: ${i.min} ${i.unid}</div>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-v" style="padding:4px 10px;font-size:12px;" onclick="ajustarEstoque(${i.id},1)" title="Adicionar">+</button>
+        <button class="btn btn-r" style="padding:4px 10px;font-size:12px;" onclick="ajustarEstoque(${i.id},-1)" title="Baixar">−</button>
+        <button class="btn btn-o" style="padding:4px 8px;font-size:11px;" onclick="excluirItem(${i.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el('estoque-corpo').innerHTML = `
+    ${alerta}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+      <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:12px;">
+        <div style="font-size:22px;font-weight:900;color:var(--verde);">${estoque.length}</div>
+        <div style="font-size:11px;color:#888;font-weight:600;">ITENS CADASTRADOS</div>
+      </div>
+      <div style="text-align:center;background:#fff8ec;border-radius:10px;padding:12px;">
+        <div style="font-size:22px;font-weight:900;color:var(--laranja);">${atencao.length}</div>
+        <div style="font-size:11px;color:#888;font-weight:600;">ABAIXO DO MÍNIMO</div>
+      </div>
+      <div style="text-align:center;background:#fff5f5;border-radius:10px;padding:12px;">
+        <div style="font-size:22px;font-weight:900;color:var(--vermelho);">${criticos.length}</div>
+        <div style="font-size:11px;color:#888;font-weight:600;">ZERADOS</div>
+      </div>
+    </div>
+    ${linhas}
+  `;
+}
+
+function ajustarEstoque(id, delta) {
+  const item = estoque.find(i=>i.id===id); if (!item) return;
+  if (delta < 0) {
+    const qtd = parseInt(prompt(`Baixar quantos ${item.unid} de "${item.nome}"? (atual: ${item.qtd})`) || '0');
+    if (isNaN(qtd) || qtd <= 0) return;
+    item.qtd = Math.max(0, item.qtd - qtd);
+  } else {
+    const qtd = parseInt(prompt(`Adicionar quantos ${item.unid} de "${item.nome}"? (atual: ${item.qtd})`) || '0');
+    if (isNaN(qtd) || qtd <= 0) return;
+    item.qtd += qtd;
+  }
+  atualizar();
+}
+
+function modalNovoItem() {
+  abrirModal('📦 Novo Item de Estoque',
+    `<div class="campo"><label>Nome do Item</label><input id="ni-nome" placeholder="Ex: Resina bulk fill"/></div>
+     <div class="campo"><label>Categoria</label>
+       <select id="ni-cat"><option>EPI</option><option>Anestésico</option><option>Restauração</option>
+         <option>Endodontia</option><option>Cirurgia</option><option>Profilaxia</option><option>Prótese</option><option>Outros</option>
+       </select>
+     </div>
+     <div class="grid-3">
+       <div class="campo"><label>Qtd. Atual</label><input type="number" id="ni-qtd" min="0" value="0"/></div>
+       <div class="campo"><label>Qtd. Mínima</label><input type="number" id="ni-min" min="0" value="1"/></div>
+       <div class="campo"><label>Unidade</label><input id="ni-unid" value="un" placeholder="un/caixa…"/></div>
+     </div>`,
+    () => {
+      const nome = el('ni-nome').value.trim(); if (!nome) return;
+      estoque.push({ id:uid(), nome, cat:el('ni-cat').value,
+        qtd:parseInt(el('ni-qtd').value)||0, min:parseInt(el('ni-min').value)||1, unid:el('ni-unid').value||'un' });
+      atualizar();
+    }, '+ Adicionar');
+}
+
+function excluirItem(id) { if(!confirm('Excluir item?')) return; estoque=estoque.filter(i=>i.id!==id); atualizar(); }
+
+// ════════════════════════════════════════════
+// FICHA ODONTOLÓGICA
+// ════════════════════════════════════════════
+
+// ════════════════════════════════════════════
+// PRONTUÁRIO COMPLETO DO PACIENTE
+// ════════════════════════════════════════════
+
+let prntPacId = null;
+let prntAbaAtiva = 'pessoal';
+
+const PRNT_ABAS = [
+  { id:'pessoal',      icon:'👤', label:'Dados Pessoais' },
+  { id:'clinica',      icon:'🦷', label:'Ficha Clínica' },
+  { id:'procedimentos',icon:'📋', label:'Procedimentos' },
+  { id:'financeiro',   icon:'💰', label:'Financeiro' },
+  { id:'documentos',   icon:'📎', label:'Documentos' },
+];
+
+function _prntPac() { return pacientes.find(x => x.id === prntPacId); }
+
+function _prntInit(p) {
+  if (!p.dados)   p.dados   = { cpf:'', rg:'', nascimento:'', sexo:'', telefone:'', email:'', rua:'', numero:'', bairro:'', cidade:'', uf:'', cep:'', responsavel:'', contato_emergencia:'' };
+  if (!p.ficha)   p.ficha   = { anamnese:'', alergias:'', historico_texto:'', obs:'' };
+  if (!p.procs)   p.procs   = [];
+  if (!p.docs)    p.docs    = [];
+  if (!p.hist)    p.hist    = [];
+}
+
+function abrirProntuario(id) {
+  prntPacId = id;
+  prntAbaAtiva = 'pessoal';
+  const p = _prntPac(); if (!p) return;
+  _prntInit(p);
+  el('prontuario-overlay').classList.add('aberto');
+  prntRenderHeader(p);
+  prntRenderTabs();
+  prntRenderAba();
+}
+
+function fecharProntuario() {
+  el('prontuario-overlay').classList.remove('aberto');
+  prntPacId = null;
+}
+
+function prntRenderHeader(p) {
+  el('prnt-pac-nome').textContent = p.nome;
+  el('prnt-pac-sub').textContent  = `${p.trat} · ${p.status}`;
+  el('prnt-foto-el').innerHTML = p.foto
+    ? `<img src="${p.foto}" class="prnt-foto"/>`
+    : `<div class="prnt-foto-placeholder">👤</div>`;
+}
+
+function prntRenderTabs() {
+  el('prnt-tabs').innerHTML = PRNT_ABAS.map(a =>
+    `<button class="prnt-tab${prntAbaAtiva===a.id?' ativa':''}" onclick="prntMudarAba('${a.id}')">${a.icon} ${a.label}</button>`
+  ).join('');
+}
+
+function prntMudarAba(aba) {
+  prntAbaAtiva = aba;
+  prntRenderTabs();
+  prntRenderAba();
+}
+
+function prntRenderAba() {
+  const p = _prntPac(); if (!p) return;
+  const body = el('prnt-body');
+  const salvBtn = el('prnt-salvar-btn');
+  salvBtn.style.display = ['pessoal','clinica'].includes(prntAbaAtiva) ? 'inline-flex' : 'none';
+
+  if (prntAbaAtiva === 'pessoal')       body.innerHTML = prntHtmlPessoal(p);
+  else if (prntAbaAtiva === 'clinica')  body.innerHTML = prntHtmlClinica(p);
+  else if (prntAbaAtiva === 'procedimentos') body.innerHTML = prntHtmlProcs(p);
+  else if (prntAbaAtiva === 'financeiro')    body.innerHTML = prntHtmlFin(p);
+  else if (prntAbaAtiva === 'documentos')    body.innerHTML = prntHtmlDocs(p);
+}
+
+// ── ABA: DADOS PESSOAIS ──────────────────────────────
+function prntHtmlPessoal(p) {
+  const d = p.dados;
+  return `
+  <div class="prnt-section">
+    <h4>Identificação</h4>
+    <div class="prnt-grid3">
+      <div class="campo"><label>CPF</label><input id="dp-cpf" value="${d.cpf}" placeholder="000.000.000-00" oninput="cpfMask(this)"/></div>
+      <div class="campo"><label>RG</label><input id="dp-rg" value="${d.rg}" placeholder="00.000.000-0"/></div>
+      <div class="campo"><label>Data de Nascimento</label><input type="date" id="dp-nasc" value="${d.nascimento}"/></div>
+    </div>
+    <div class="prnt-grid2">
+      <div class="campo"><label>Sexo</label>
+        <select id="dp-sexo">
+          <option value="">— Selecione —</option>
+          <option ${d.sexo==='Feminino'?'selected':''}>Feminino</option>
+          <option ${d.sexo==='Masculino'?'selected':''}>Masculino</option>
+          <option ${d.sexo==='Outro'?'selected':''}>Outro</option>
+        </select>
+      </div>
+      <div class="campo"><label>Telefone / WhatsApp</label><input id="dp-tel" value="${d.telefone}" placeholder="(11) 99999-9999"/></div>
+    </div>
+    <div class="campo"><label>E-mail</label><input type="email" id="dp-email" value="${d.email}" placeholder="email@exemplo.com"/></div>
+  </div>
+  <div class="prnt-section">
+    <h4>Endereço</h4>
+    <div class="prnt-grid2">
+      <div class="campo"><label>CEP</label><input id="dp-cep" value="${d.cep}" placeholder="00000-000" oninput="cepMask(this)"/></div>
+      <div class="campo"><label>UF</label><input id="dp-uf" value="${d.uf}" maxlength="2" placeholder="SP"/></div>
+    </div>
+    <div class="prnt-grid2">
+      <div class="campo"><label>Rua</label><input id="dp-rua" value="${d.rua}" placeholder="Rua das Flores"/></div>
+      <div class="campo"><label>Número</label><input id="dp-num" value="${d.numero}" placeholder="123"/></div>
+    </div>
+    <div class="prnt-grid2">
+      <div class="campo"><label>Bairro</label><input id="dp-bairro" value="${d.bairro}" placeholder="Centro"/></div>
+      <div class="campo"><label>Cidade</label><input id="dp-cidade" value="${d.cidade}" placeholder="São Paulo"/></div>
+    </div>
+  </div>
+  <div class="prnt-section">
+    <h4>Contatos</h4>
+    <div class="prnt-grid2">
+      <div class="campo"><label>Responsável (para menores)</label><input id="dp-resp" value="${d.responsavel}" placeholder="Nome do responsável"/></div>
+      <div class="campo"><label>Contato de Emergência</label><input id="dp-emerg" value="${d.contato_emergencia}" placeholder="Nome e telefone"/></div>
+    </div>
+  </div>`;
+}
+
+// ── ABA: FICHA CLÍNICA ──────────────────────────────
+function prntHtmlClinica(p) {
+  const f = p.ficha;
+  const alergiasEl = f.alergias ? `<div style="background:#fff3f3;border:1px solid #ffcdd2;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:#c62828;font-weight:700;">⚠ Alergias: ${f.alergias}</div>` : '';
+  return `
+  ${alergiasEl}
+  <div class="prnt-section">
+    <h4>Anamnese</h4>
+    <div class="campo"><label>Histórico médico geral</label>
+      <textarea id="fc-anam" rows="4" placeholder="Hipertensão, diabetes, uso de anticoagulantes, cardiopatias…">${f.anamnese}</textarea>
+    </div>
+    <div class="campo"><label>Alergias conhecidas</label>
+      <input id="fc-alg" value="${f.alergias}" placeholder="Penicilina, látex, contraste, AAS…"/>
+    </div>
+  </div>
+  <div class="prnt-section">
+    <h4>Observações clínicas</h4>
+    <div class="campo"><label>Observações gerais</label>
+      <textarea id="fc-obs" rows="3" placeholder="Paciente ansiosa, prefere anestesia extra, horário preferencial…">${f.obs}</textarea>
+    </div>
+    <div class="campo"><label>Notas adicionais (texto livre)</label>
+      <textarea id="fc-hist" rows="4" placeholder="Anotações diversas, intercorrências…">${f.historico_texto||''}</textarea>
+    </div>
+  </div>`;
+}
+
+// ── ABA: PROCEDIMENTOS ──────────────────────────────
+function prntHtmlProcs(p) {
+  const rows = (p.procs||[]).map((pr,i) => `
+    <tr>
+      <td>${pr.data||'—'}</td>
+      <td><strong>${pr.proc}</strong></td>
+      <td>${pr.dente||'—'}</td>
+      <td>${pr.obs||''}</td>
+      <td>${pr.valor>0?fmt(pr.valor):'—'}</td>
+      <td><span class="proc-status ${pr.status.toLowerCase()}">${pr.status}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-o" style="padding:3px 8px;font-size:11px;" onclick="prntEditarProc(${i})">✏</button>
+        <button class="btn btn-r" style="padding:3px 8px;font-size:11px;" onclick="prntExcluirProc(${i})">✕</button>
+      </td>
+    </tr>`).join('');
+
+  return `
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+    <button class="btn btn-v" style="font-size:12px;" onclick="prntModalProc(null)">+ Novo Procedimento</button>
+  </div>
+  ${p.procs.length===0
+    ? `<p style="color:#bbb;text-align:center;padding:30px;">Nenhum procedimento registrado.</p>`
+    : `<div style="overflow-x:auto;">
+      <table class="proc-table">
+        <thead><tr><th>Data</th><th>Procedimento</th><th>Dente/Região</th><th>Obs</th><th>Valor</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`}`;
+}
+
+// ── ABA: FINANCEIRO ─────────────────────────────────
+function prntHtmlFin(p) {
+  const ab = p.total - p.pago;
+  const pct = p.total > 0 ? Math.min((p.pago/p.total)*100,100) : 100;
+  const cor = pct>=100?'var(--verde-cl)':pct>=50?'var(--laranja)':'var(--vermelho)';
+
+  const resumo = `
+  <div class="prnt-section">
+    <h4>Resumo financeiro</h4>
+    <div class="prnt-grid3" style="margin-bottom:14px;">
+      <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:12px;">
+        <div style="font-size:17px;font-weight:800;color:var(--verde);">${fmt(p.total)}</div>
+        <div style="font-size:10px;color:#888;font-weight:700;">TOTAL CONTRATADO</div>
+      </div>
+      <div style="text-align:center;background:#f0f4ff;border-radius:10px;padding:12px;">
+        <div style="font-size:17px;font-weight:800;color:var(--azul);">${fmt(p.pago)}</div>
+        <div style="font-size:10px;color:#888;font-weight:700;">TOTAL PAGO</div>
+      </div>
+      <div style="text-align:center;background:${ab>0?'#fff8ec':'#edfaf5'};border-radius:10px;padding:12px;">
+        <div style="font-size:17px;font-weight:800;color:${ab>0?'var(--laranja)':'var(--verde)'};">${fmt(ab)}</div>
+        <div style="font-size:10px;color:#888;font-weight:700;">EM ABERTO</div>
+      </div>
+    </div>
+    <div class="barra-pag" style="margin-bottom:6px;"><div class="barra-fill" style="width:${pct}%;background:${cor};"></div></div>
+    <div style="text-align:right;font-size:11px;color:#888;">${pct.toFixed(0)}% quitado</div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+      ${ab>0?`<button class="btn btn-v" style="font-size:12px;" onclick="fecharProntuario();modalReceberPac(${p.id})">+ Registrar Pagamento</button>`:''}
+    </div>
+  </div>`;
+
+  const hist = (p.hist||[]).slice().reverse();
+  const histHtml = hist.length===0
+    ? `<p style="color:#bbb;text-align:center;padding:20px;">Nenhum pagamento registrado.</p>`
+    : hist.map(h => `
+      <div class="pag-row">
+        <div>
+          <div style="font-size:12px;font-weight:700;">${h.data}</div>
+          <div style="font-size:11px;color:#888;">${h.forma||'—'}</div>
+        </div>
+        <div class="pag-val">${fmt(h.valor)}</div>
+      </div>`).join('');
+
+  return `${resumo}
+  <div class="prnt-section">
+    <h4>Histórico de pagamentos</h4>
+    ${histHtml}
+  </div>`;
+}
+
+// ── ABA: DOCUMENTOS ─────────────────────────────────
+function prntHtmlDocs(p) {
+  const cards = (p.docs||[]).map((d,i) => `
+    <div class="doc-card">
+      <button class="doc-del" onclick="prntExcluirDoc(${i})">✕</button>
+      ${d.base64.startsWith('data:image')
+        ? `<img src="${d.base64}" onclick="window.open('${d.base64}','_blank')"/>`
+        : `<div style="height:80px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;" onclick="prntDownloadDoc(${i})">📄</div>`}
+      <div class="doc-nome">${d.nome}</div>
+      <div class="doc-data">${d.data}</div>
+    </div>`).join('');
+
+  return `
+  <div class="prnt-section">
+    <h4>Documentos do paciente (RG, CPF, convênio, laudos…)</h4>
+    <div class="doc-grid">
+      ${cards}
+      <label class="doc-add">
+        📎 Adicionar documento
+        <input type="file" accept="image/*,.pdf" multiple style="display:none;" onchange="prntUploadDoc(this)"/>
+      </label>
+    </div>
+  </div>`;
+}
+
+// ── SALVAR ─────────────────────────────────────────
+function prntSalvarAba() {
+  const p = _prntPac(); if (!p) return;
+  if (prntAbaAtiva === 'pessoal') {
+    p.dados.cpf                = el('dp-cpf').value.trim();
+    p.dados.rg                 = el('dp-rg').value.trim();
+    p.dados.nascimento         = el('dp-nasc').value;
+    p.dados.sexo               = el('dp-sexo').value;
+    p.dados.telefone           = el('dp-tel').value.trim();
+    p.dados.email              = el('dp-email').value.trim();
+    p.dados.cep                = el('dp-cep').value.trim();
+    p.dados.uf                 = el('dp-uf').value.trim();
+    p.dados.rua                = el('dp-rua').value.trim();
+    p.dados.numero             = el('dp-num').value.trim();
+    p.dados.bairro             = el('dp-bairro').value.trim();
+    p.dados.cidade             = el('dp-cidade').value.trim();
+    p.dados.responsavel        = el('dp-resp').value.trim();
+    p.dados.contato_emergencia = el('dp-emerg').value.trim();
+    if (p.dados.telefone && !p.tel) p.tel = p.dados.telefone.replace(/\D/g,'');
+  } else if (prntAbaAtiva === 'clinica') {
+    p.ficha.anamnese       = el('fc-anam').value;
+    p.ficha.alergias       = el('fc-alg').value;
+    p.ficha.obs            = el('fc-obs').value;
+    p.ficha.historico_texto= el('fc-hist').value;
+  }
+  salvar();
+  atualizarHeader();
+  prntRenderHeader(p);
+  const toast = document.createElement('div');
+  toast.textContent = '✓ Salvo';
+  toast.style.cssText = 'position:fixed;bottom:80px;right:24px;background:var(--verde);color:#fff;padding:8px 18px;border-radius:20px;font-weight:700;font-size:13px;z-index:99999;animation:mIn .15s ease;';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 1800);
+}
+
+// ── PROCEDIMENTOS ──────────────────────────────────
+function prntModalProc(idx) {
+  const p = _prntPac(); if (!p) return;
+  const pr = idx !== null ? p.procs[idx] : null;
+  abrirModal(pr ? '✏ Editar Procedimento' : '+ Novo Procedimento',
+    `<div class="campo"><label>Data</label><input type="date" id="pm-data" value="${pr?.data||hoje()}"/></div>
+     <div class="campo"><label>Procedimento</label>
+       <input id="pm-proc" value="${pr?.proc||''}" placeholder="Ex: Extração, Restauração, Canal…"/>
+     </div>
+     <div class="prnt-grid2">
+       <div class="campo"><label>Dente / Região</label><input id="pm-dente" value="${pr?.dente||''}" placeholder="36, superior, etc."/></div>
+       <div class="campo"><label>Valor cobrado (R$)</label><input type="number" id="pm-valor" value="${pr?.valor||0}" min="0"/></div>
+     </div>
+     <div class="campo"><label>Status</label>
+       <select id="pm-status">
+         <option ${pr?.status==='Realizado'?'selected':''}>Realizado</option>
+         <option ${pr?.status==='Agendado'?'selected':''}>Agendado</option>
+         <option ${pr?.status==='Planejado'?'selected':''}>Planejado</option>
+       </select>
+     </div>
+     <div class="campo"><label>Observações</label><input id="pm-obs" value="${pr?.obs||''}" placeholder="Anestesia usada, intercorrências…"/></div>`,
+    () => {
+      const obj = {
+        data:  el('pm-data').value || hoje(),
+        proc:  el('pm-proc').value.trim() || 'Procedimento',
+        dente: el('pm-dente').value.trim(),
+        valor: parseFloat(el('pm-valor').value)||0,
+        status:el('pm-status').value,
+        obs:   el('pm-obs').value.trim(),
+      };
+      if (idx !== null) p.procs[idx] = obj;
+      else p.procs.push(obj);
+      salvar();
+      prntRenderAba();
+    }, pr ? '💾 Salvar' : '+ Adicionar');
+}
+
+function prntEditarProc(idx)  { prntModalProc(idx); }
+function prntExcluirProc(idx) {
+  if (!confirm('Excluir este procedimento?')) return;
+  _prntPac().procs.splice(idx,1);
+  salvar();
+  prntRenderAba();
+}
+
+// ── DOCUMENTOS ─────────────────────────────────────
+function prntUploadDoc(input) {
+  const p = _prntPac(); if (!p) return;
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    if (file.size > 2000000) { alert(`"${file.name}" excede 2MB. Reduza o tamanho.`); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      p.docs.push({ nome:file.name, tipo:file.type, base64:e.target.result, data:hoje() });
+      salvar();
+      prntRenderAba();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function prntExcluirDoc(idx) {
+  if (!confirm('Excluir este documento?')) return;
+  _prntPac().docs.splice(idx,1);
+  salvar();
+  prntRenderAba();
+}
+
+function prntDownloadDoc(idx) {
+  const d = _prntPac().docs[idx];
+  const a = document.createElement('a');
+  a.href = d.base64; a.download = d.nome; a.click();
+}
+
+// ── FOTO NO PRONTUÁRIO ─────────────────────────────
+function prntAtualizarFoto(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 800000) { alert('Foto muito grande. Use até 800KB.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const p = _prntPac(); if (!p) return;
+    p.foto = e.target.result;
+    salvar();
+    prntRenderHeader(p);
+    renderPacientes();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── MÁSCARAS ───────────────────────────────────────
+function cpfMask(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  el.value = v;
+}
+function cepMask(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,8);
+  v = v.replace(/(\d{5})(\d)/,'$1-$2');
+  el.value = v;
+}
+
+// compatibilidade com chamadas antigas
+function modalFichaOdonto(id) { abrirProntuario(id); }
+function previewFoto(input, pacId) { prntPacId = pacId; prntAtualizarFoto(input); }
+
+// ════════════════════════════════════════════
+// BPO FINANCEIRO
+// ════════════════════════════════════════════
+
+let checklistBPO = JSON.parse(localStorage.getItem('clb_check') || '{}');
+
+const ITENS_CHECKLIST = [
+  { id:'nf',    txt:'Notas fiscais / recibos do mês emitidos',        cat:'Fiscal' },
+  { id:'das',   txt:'DAS — Simples Nacional pago',                    cat:'Fiscal' },
+  { id:'conv',  txt:'Relatório de produção dos convênios recebido',   cat:'Convênios' },
+  { id:'comp',  txt:'Comprovantes de despesas organizados por data',  cat:'Despesas' },
+  { id:'ext',   txt:'Extrato bancário do mês separado',               cat:'Banco' },
+  { id:'folha', txt:'Folha de pagamento / pró-labore confirmado',     cat:'RH' },
+  { id:'lab',   txt:'Notas do laboratório de prótese conferidas',     cat:'Fornecedores' },
+  { id:'mat',   txt:'Notas de materiais odontológicos conferidas',    cat:'Fornecedores' },
+  { id:'inv',   txt:'Inventário de estoque do mês fechado',           cat:'Estoque' },
+  { id:'pac',   txt:'Lista de inadimplentes atualizada',              cat:'Recebíveis' },
+];
+
+function renderBPO() {
+  // ── Calcula DRE a partir do caixa ────────
+  const cats = {};
+  caixa.forEach(l => {
+    if (!cats[l.cat]) cats[l.cat] = { e:0, s:0 };
+    cats[l.cat].e += l.ent;
+    cats[l.cat].s += l.sai;
+  });
+
+  const recBruta     = caixa.reduce((a,l) => a + l.ent, 0);
+  const despTotal    = caixa.reduce((a,l) => a + l.sai, 0);
+  const resultado    = recBruta - despTotal;
+
+  const despFixas    = caixa.filter(l => l.cat === 'Fixo').reduce((a,l) => a + l.sai, 0);
+  const despVar      = caixa.filter(l => l.cat === 'Variável').reduce((a,l) => a + l.sai, 0);
+  const impostos     = caixa.filter(l => l.cat === 'Imposto').reduce((a,l) => a + l.sai, 0);
+  const outrosSai    = despTotal - despFixas - despVar - impostos;
+
+  const recConsulta  = caixa.filter(l => l.cat === 'Consulta').reduce((a,l) => a + l.ent, 0);
+  const recConvenio  = caixa.filter(l => l.cat === 'Convênio').reduce((a,l) => a + l.ent, 0);
+  const recOutros    = recBruta - recConsulta - recConvenio;
+
+  const nConsultas   = caixa.filter(l => l.cat === 'Consulta').length;
+  const ticketMedio  = nConsultas > 0 ? recConsulta / nConsultas : 0;
+
+  const totContrat   = pacientes.reduce((a,p) => a + p.total, 0);
+  const totReceb     = pacientes.reduce((a,p) => a + p.pago, 0);
+  const totInadim    = pacientes.filter(p => p.status === 'Atrasado').reduce((a,p) => a + (p.total - p.pago), 0);
+  const txInadim     = totContrat > 0 ? (totInadim / totContrat * 100) : 0;
+  const margemLiq    = recBruta  > 0 ? (resultado  / recBruta  * 100) : 0;
+
+  // ── Checklist ────────────────────────────
+  const totalCheck  = ITENS_CHECKLIST.length;
+  const marcados    = ITENS_CHECKLIST.filter(i => checklistBPO[i.id]).length;
+  const pctCheck    = Math.round(marcados / totalCheck * 100);
+
+  const corCheck = pctCheck === 100 ? 'var(--verde)' : pctCheck >= 60 ? 'var(--laranja)' : 'var(--vermelho)';
+
+  // ── Breakdown por categoria do caixa ─────
+  const catRows = Object.entries(cats)
+    .filter(([,v]) => v.e > 0 || v.s > 0)
+    .sort((a,b) => (b[1].e + b[1].s) - (a[1].e + a[1].s))
+    .map(([cat,v]) => `
+      <div class="bpo-dre-row">
+        <span>${cat}</span>
+        <span style="display:flex;gap:24px;">
+          <span style="color:var(--verde);font-weight:600;min-width:90px;text-align:right;">${v.e > 0 ? fmt(v.e) : '—'}</span>
+          <span style="color:var(--vermelho);font-weight:600;min-width:90px;text-align:right;">${v.s > 0 ? fmt(v.s) : '—'}</span>
+        </span>
+      </div>`).join('');
+
+  const semDados = caixa.length === 0;
+
+  el('bpo-corpo').innerHTML = `
+
+    <!-- Cabeçalho BPO -->
+    <div class="card" style="background:linear-gradient(135deg,#0d3d2e,#1a6b4a,#27ae60);color:#fff;margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:20px;font-weight:900;">📊 Painel BPO Financeiro</div>
+          <div style="font-size:13px;opacity:.8;margin-top:4px;">Dados calculados a partir dos lançamentos do caixa</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.35);" onclick="exportarRelatorioBPO()">📄 Exportar para Analista</button>
+          <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.35);" onclick="window.print()">🖨 PDF</button>
+        </div>
+      </div>
+    </div>
+
+    ${semDados ? `<div class="alerta al-laranja"><strong>⚠ Sem lançamentos registrados.</strong> Registre as receitas e despesas no Caixa do Dia para os indicadores aparecerem aqui.</div>` : ''}
+
+    <!-- Indicadores principais -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+      <div class="bpo-ind">
+        <div class="bv">${fmt(recBruta)}</div>
+        <div class="bl">RECEITA BRUTA</div>
+      </div>
+      <div class="bpo-ind lrj">
+        <div class="bv">${fmt(despTotal)}</div>
+        <div class="bl">TOTAL DESPESAS</div>
+      </div>
+      <div class="bpo-ind ${resultado >= 0 ? '' : 'lrj'}" style="${resultado < 0 ? '' : ''}">
+        <div class="bv" style="color:${resultado >= 0 ? 'var(--verde)' : 'var(--vermelho)'};">${fmt(resultado)}</div>
+        <div class="bl">RESULTADO LÍQUIDO</div>
+      </div>
+      <div class="bpo-ind azul">
+        <div class="bv">${margemLiq.toFixed(1)}%</div>
+        <div class="bl">MARGEM LÍQUIDA</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- DRE Simplificado -->
+      <div class="card">
+        <div class="card-titulo"><div class="ct-left"><div class="icone icone-v">📋</div> DRE Gerencial Simplificado</div></div>
+        <div style="border:1.5px solid var(--borda);border-radius:10px;overflow:hidden;">
+          <div class="bpo-dre-row grupo"><span>RECEITAS</span><span style="display:flex;gap:24px;"><span style="min-width:90px;text-align:right;">Entradas</span><span style="min-width:90px;text-align:right;">Saídas</span></span></div>
+          <div class="bpo-dre-row"><span>Consultas particulares</span><span style="display:flex;gap:24px;"><span style="color:var(--verde);font-weight:600;min-width:90px;text-align:right;">${fmt(recConsulta)}</span><span style="min-width:90px;text-align:right;color:#ccc;">—</span></span></div>
+          <div class="bpo-dre-row"><span>Convênios</span><span style="display:flex;gap:24px;"><span style="color:var(--verde);font-weight:600;min-width:90px;text-align:right;">${fmt(recConvenio)}</span><span style="min-width:90px;text-align:right;color:#ccc;">—</span></span></div>
+          ${recOutros > 0 ? `<div class="bpo-dre-row"><span>Outros recebimentos</span><span style="display:flex;gap:24px;"><span style="color:var(--verde);font-weight:600;min-width:90px;text-align:right;">${fmt(recOutros)}</span><span style="min-width:90px;text-align:right;color:#ccc;">—</span></span></div>` : ''}
+          <div class="bpo-dre-row subtotal"><span>Total Receitas</span><span style="color:var(--verde);font-weight:900;">${fmt(recBruta)}</span></div>
+
+          <div class="bpo-dre-row grupo"><span>DESPESAS</span></div>
+          <div class="bpo-dre-row"><span>Custos fixos (aluguel, salários…)</span><span style="display:flex;gap:24px;"><span style="min-width:90px;text-align:right;color:#ccc;">—</span><span style="color:var(--vermelho);font-weight:600;min-width:90px;text-align:right;">${fmt(despFixas)}</span></span></div>
+          <div class="bpo-dre-row"><span>Custos variáveis (lab, materiais…)</span><span style="display:flex;gap:24px;"><span style="min-width:90px;text-align:right;color:#ccc;">—</span><span style="color:var(--vermelho);font-weight:600;min-width:90px;text-align:right;">${fmt(despVar)}</span></span></div>
+          <div class="bpo-dre-row"><span>Impostos (DAS, etc.)</span><span style="display:flex;gap:24px;"><span style="min-width:90px;text-align:right;color:#ccc;">—</span><span style="color:var(--vermelho);font-weight:600;min-width:90px;text-align:right;">${fmt(impostos)}</span></span></div>
+          ${outrosSai > 0 ? `<div class="bpo-dre-row"><span>Outras saídas</span><span style="display:flex;gap:24px;"><span style="min-width:90px;text-align:right;color:#ccc;">—</span><span style="color:var(--vermelho);font-weight:600;min-width:90px;text-align:right;">${fmt(outrosSai)}</span></span></div>` : ''}
+          <div class="bpo-dre-row subtotal"><span>Total Despesas</span><span style="color:var(--vermelho);font-weight:900;">${fmt(despTotal)}</span></div>
+
+          <div class="bpo-dre-row total">
+            <span>RESULTADO DO PERÍODO</span>
+            <span style="color:${resultado >= 0 ? '#7fffd4' : '#ff8a80'};">${fmt(resultado)}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicadores de desempenho -->
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-titulo"><div class="ct-left"><div class="icone icone-a">📈</div> Indicadores de Desempenho</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div class="bpo-ind azul">
+              <div class="bv">${nConsultas}</div>
+              <div class="bl">ATENDIMENTOS</div>
+            </div>
+            <div class="bpo-ind">
+              <div class="bv">${fmt(ticketMedio)}</div>
+              <div class="bl">TICKET MÉDIO</div>
+            </div>
+            <div class="bpo-ind ${txInadim > 15 ? 'lrj' : txInadim > 30 ? 'roxo' : ''}">
+              <div class="bv" style="color:${txInadim === 0 ? 'var(--verde)' : txInadim < 15 ? 'var(--laranja)' : 'var(--vermelho)'};">${txInadim.toFixed(1)}%</div>
+              <div class="bl">INADIMPLÊNCIA</div>
+            </div>
+            <div class="bpo-ind roxo">
+              <div class="bv">${fmt(totInadim)}</div>
+              <div class="bl">EM ATRASO</div>
+            </div>
+          </div>
+          <!-- Barra inadimplência -->
+          <div style="margin-bottom:6px;font-size:12px;font-weight:700;color:#666;">Taxa de inadimplência: ${txInadim.toFixed(1)}%</div>
+          <div style="background:#e8ecf2;border-radius:6px;height:10px;overflow:hidden;margin-bottom:4px;">
+            <div style="width:${Math.min(txInadim,100)}%;height:100%;background:${txInadim < 10 ? 'var(--verde-cl)' : txInadim < 25 ? 'var(--laranja)' : 'var(--vermelho)'};border-radius:6px;transition:width .5s;"></div>
+          </div>
+          <div style="font-size:11px;color:#aaa;">Meta: abaixo de 10%</div>
+        </div>
+
+        <!-- Breakdown por categoria -->
+        <div class="card">
+          <div class="card-titulo"><div class="ct-left"><div class="icone icone-l">📂</div> Por Categoria</div></div>
+          ${semDados
+            ? `<p style="color:#bbb;font-size:13px;text-align:center;padding:12px;">Nenhum lançamento ainda.</p>`
+            : `<div style="border:1.5px solid var(--borda);border-radius:10px;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;padding:7px 14px;background:var(--cinza);font-size:11px;font-weight:800;color:#666;text-transform:uppercase;letter-spacing:.4px;">
+                  <span>Categoria</span><span style="display:flex;gap:24px;"><span style="min-width:90px;text-align:right;">Entradas</span><span style="min-width:90px;text-align:right;">Saídas</span></span>
+                </div>
+                ${catRows}
+              </div>`}
+        </div>
+      </div>
+    </div>
+
+    <!-- Checklist BPO -->
+    <div class="card">
+      <div class="card-titulo">
+        <div class="ct-left"><div class="icone icone-v">✅</div> Checklist de Entrega ao Analista BPO</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="font-size:13px;font-weight:700;color:${corCheck};">${marcados}/${totalCheck} itens</div>
+          <div style="background:#e8ecf2;border-radius:50px;height:8px;width:100px;overflow:hidden;">
+            <div style="width:${pctCheck}%;height:100%;background:${corCheck};border-radius:50px;transition:width .4s;"></div>
+          </div>
+          <button class="btn btn-o" style="font-size:12px;padding:4px 12px;" onclick="limparChecklist()">Reiniciar</button>
+        </div>
+      </div>
+      ${pctCheck === 100 ? `<div class="alerta al-verde" style="margin-bottom:14px;"><strong>✔ Checklist completo!</strong> Todos os documentos estão prontos para envio ao analista BPO.</div>` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${ITENS_CHECKLIST.map(i => `
+          <div class="check-item ${checklistBPO[i.id] ? 'marcado' : ''}" onclick="toggleCheck('${i.id}')">
+            <div class="check-box">${checklistBPO[i.id] ? '✓' : ''}</div>
+            <div class="check-txt">
+              ${i.txt}
+              <span class="check-cat">${i.cat}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Posição a receber -->
+    <div class="card">
+      <div class="card-titulo"><div class="ct-left"><div class="icone icone-x">💼</div> Posição de Recebíveis — Pacientes</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+        <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:14px;">
+          <div style="font-size:18px;font-weight:900;color:var(--verde);">${pacientes.length}</div>
+          <div style="font-size:11px;color:#888;font-weight:600;">PACIENTES ATIVOS</div>
+        </div>
+        <div style="text-align:center;background:#f0f4ff;border-radius:10px;padding:14px;">
+          <div style="font-size:18px;font-weight:900;color:var(--azul);">${fmt(totContrat)}</div>
+          <div style="font-size:11px;color:#888;font-weight:600;">TOTAL CONTRATADO</div>
+        </div>
+        <div style="text-align:center;background:#edfaf5;border-radius:10px;padding:14px;">
+          <div style="font-size:18px;font-weight:900;color:var(--verde);">${fmt(totReceb)}</div>
+          <div style="font-size:11px;color:#888;font-weight:600;">TOTAL RECEBIDO</div>
+        </div>
+        <div style="text-align:center;background:${totInadim > 0 ? '#fff8ec' : '#edfaf5'};border-radius:10px;padding:14px;">
+          <div style="font-size:18px;font-weight:900;color:${totInadim > 0 ? 'var(--laranja)' : 'var(--verde)'};">${fmt(totInadim)}</div>
+          <div style="font-size:11px;color:#888;font-weight:600;">EM ATRASO</div>
+        </div>
+      </div>
+      ${pacientes.filter(p=>p.status==='Atrasado').length > 0 ? `
+        <div style="margin-top:14px;">
+          <div style="font-size:12px;font-weight:700;color:#666;margin-bottom:8px;">PACIENTES EM ATRASO:</div>
+          ${pacientes.filter(p=>p.status==='Atrasado').map(p=>`
+            <div style="display:flex;justify-content:space-between;padding:8px 12px;background:#fff5f5;border-radius:8px;margin-bottom:4px;font-size:13px;border-left:3px solid var(--vermelho);">
+              <span style="font-weight:600;">${p.nome} — ${p.trat}</span>
+              <span style="font-weight:800;color:var(--vermelho);">${fmt(p.total - p.pago)}</span>
+            </div>`).join('')}
+        </div>` : ''}
+    </div>
+  `;
+}
+
+function toggleCheck(id) {
+  checklistBPO[id] = !checklistBPO[id];
+  localStorage.setItem('clb_check', JSON.stringify(checklistBPO));
+  renderBPO();
+}
+
+function limparChecklist() {
+  if (!confirm('Reiniciar o checklist do mês?')) return;
+  checklistBPO = {};
+  localStorage.setItem('clb_check', JSON.stringify(checklistBPO));
+  renderBPO();
+}
+
+function exportarRelatorioBPO() {
+  const d = new Date();
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const mes = meses[d.getMonth()] + ' ' + d.getFullYear();
+
+  const recBruta  = caixa.reduce((a,l)=>a+l.ent,0);
+  const despTotal = caixa.reduce((a,l)=>a+l.sai,0);
+  const resultado = recBruta - despTotal;
+  const nCons     = caixa.filter(l=>l.cat==='Consulta').length;
+  const ticket    = nCons > 0 ? recBruta / nCons : 0;
+  const totInad   = pacientes.filter(p=>p.status==='Atrasado').reduce((a,p)=>a+(p.total-p.pago),0);
+  const totContr  = pacientes.reduce((a,p)=>a+p.total,0);
+  const txInad    = totContr > 0 ? (totInad/totContr*100).toFixed(1) : '0.0';
+  const margem    = recBruta > 0 ? (resultado/recBruta*100).toFixed(1) : '0.0';
+  const marcados  = ITENS_CHECKLIST.filter(i=>checklistBPO[i.id]).length;
+
+  const lancamentos = [...caixa].sort((a,b)=>a.data.localeCompare(b.data))
+    .map(l=>`${l.data} ${l.hora} | ${l.desc.padEnd(45)} | ${l.ent>0?fmt(l.ent):'—'.padStart(12)} | ${l.sai>0?fmt(l.sai):'—'.padStart(12)}`).join('\n');
+
+  const txt = `RELATÓRIO BPO — CLÍNICA DRA. BRUNA
+${mes} | Gerado em ${d.toLocaleString('pt-BR')}
+${'='.repeat(60)}
+
+INDICADORES DO PERÍODO
+----------------------
+Receita Bruta:        ${fmt(recBruta)}
+Total Despesas:       ${fmt(despTotal)}
+Resultado Líquido:    ${fmt(resultado)}
+Margem Líquida:       ${margem}%
+Atendimentos:         ${nCons}
+Ticket Médio:         ${fmt(ticket)}
+Inadimplência:        ${txInad}% (${fmt(totInad)})
+
+CHECKLIST BPO: ${marcados}/${ITENS_CHECKLIST.length} itens concluídos
+${ITENS_CHECKLIST.map(i=>`  [${checklistBPO[i.id]?'X':' '}] ${i.txt}`).join('\n')}
+
+LANÇAMENTOS DO PERÍODO
+----------------------
+Data     Hora  | Descrição                                    | Entrada      | Saída
+${'-'.repeat(90)}
+${lancamentos || '(nenhum lançamento registrado)'}
+
+PACIENTES EM ATRASO
+-------------------
+${pacientes.filter(p=>p.status==='Atrasado').map(p=>`  ${p.nome.padEnd(25)} ${p.trat.padEnd(25)} ${fmt(p.total-p.pago)}`).join('\n') || '  Nenhum'}
+
+${'='.repeat(60)}
+Documento gerado pelo Sistema da Clínica Dra. Bruna
+BPO Financeiro — Nova Iguaçu, RJ`;
+
+  const blob = new Blob([txt], { type:'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `relatorio_bpo_${d.getMonth()+1}_${d.getFullYear()}.txt`;
+  a.click();
+}
+
+// ════════════════════════════════════════════
+// CONFIGURAÇÕES
+// ════════════════════════════════════════════
+
+function renderConfig() {
+  const u = localStorage.getItem('clb_usr');
+  usuariosLogin = u ? JSON.parse(u) : usuariosLogin;
+  const info = JSON.parse(localStorage.getItem('clb_info')||'{}');
+
+  const usrLinhas = usuariosLogin.map(u => {
+    const abasTxt = u.perfil === 'Admin'
+      ? '<span style="color:var(--verde);font-size:11px;">✔ Acesso total</span>'
+      : u.abas
+        ? `<span style="font-size:11px;color:#777;">${u.abas.length} aba(s): ${u.abas.map(id => ABAS_LISTA.find(a=>a.id===id)?.label||id).join(', ')}</span>`
+        : '<span style="color:var(--verde);font-size:11px;">✔ Acesso total</span>';
+    return `
+    <div class="usr-row" style="flex-wrap:wrap;gap:8px;">
+      <div class="usr-avatar">${u.nome[0]}</div>
+      <div class="usr-info" style="flex:1;min-width:120px;">
+        <div class="usr-nome">${u.nome}</div>
+        <div class="usr-perfil">${u.perfil}</div>
+        <div style="margin-top:3px;">${abasTxt}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        ${u.perfil !== 'Admin' ? `<button class="btn btn-a" style="padding:5px 12px;font-size:12px;" onclick="modalEditarAbas(${u.id})">🔒 Abas</button>` : ''}
+        <button class="btn btn-o" style="padding:5px 12px;font-size:12px;" onclick="modalEditarSenha(${u.id})">🔑 Senha</button>
+        ${u.perfil !== 'Admin' ? `<button class="btn btn-r" style="padding:5px 10px;font-size:12px;" onclick="excluirUsuario(${u.id})">✕</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const isAdmin = sessaoAtual?.perfil === 'Admin';
+
+  el('config-corpo').innerHTML = `
+    ${isAdmin ? `
+    <div class="config-section">
+      <div class="config-titulo">👥 Usuários do Sistema</div>
+      ${usrLinhas}
+      <button class="btn btn-v" style="margin-top:12px;" onclick="modalNovoUsuario()">+ Novo Usuário</button>
+    </div>` : ''}
+
+    <div class="config-section">
+      <div class="config-titulo">🏥 Informações da Clínica</div>
+      <div class="grid-2">
+        <div class="campo"><label>Nome da Clínica</label><input id="ci-nome" value="${info.nome||'Clínica Odontológica Dra. Bruna'}" oninput="salvarInfo()"/></div>
+        <div class="campo"><label>Telefone / WhatsApp</label><input id="ci-tel" value="${info.tel||''}" oninput="salvarInfo()" placeholder="21 9xxxx-xxxx"/></div>
+        <div class="campo"><label>Endereço</label><input id="ci-end" value="${info.end||''}" oninput="salvarInfo()" placeholder="Rua, número — Nova Iguaçu, RJ"/></div>
+        <div class="campo"><label>CNPJ / CPF</label><input id="ci-doc" value="${info.doc||''}" oninput="salvarInfo()" placeholder="00.000.000/0001-00"/></div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-titulo">💾 Dados e Backup</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-a" onclick="exportarBackup()">📥 Exportar Backup JSON</button>
+        <button class="btn btn-r" onclick="limparMes()">🗑 Limpar Dados do Mês</button>
+      </div>
+      <p style="font-size:12px;color:#aaa;margin-top:10px;">O backup exporta todos os dados (pacientes, caixa, agenda, estoque) em formato JSON para salvar no computador.</p>
+    </div>
+  `;
+}
+
+function salvarInfo() {
+  const info = {
+    nome: el('ci-nome')?.value||'',
+    tel:  el('ci-tel')?.value||'',
+    end:  el('ci-end')?.value||'',
+    doc:  el('ci-doc')?.value||'',
+  };
+  localStorage.setItem('clb_info', JSON.stringify(info));
+}
+
+function _checkboxesAbas(selecionadas) {
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:4px;">` +
+    ABAS_LISTA.map(a => {
+      const chk = (!selecionadas || selecionadas.includes(a.id)) ? 'checked' : '';
+      return `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" name="perm-aba" value="${a.id}" ${chk} style="width:auto;"> ${a.label}
+      </label>`;
+    }).join('') +
+  `</div>`;
+}
+
+function _lerAbasSelecionadas() {
+  return [...document.querySelectorAll('input[name="perm-aba"]:checked')].map(c => c.value);
+}
+
+function modalNovoUsuario() {
+  const checkboxes = _checkboxesAbas(null); // todas marcadas por padrão
+  abrirModal('👤 Novo Usuário',
+    `<div class="campo"><label>Nome</label><input id="nu-nome" placeholder="Nome completo"/></div>
+     <div class="campo"><label>Perfil</label>
+       <select id="nu-perfil" onchange="toggleAbasConfig(this.value)">
+         <option>Recepção</option><option>Dentista</option><option>Admin</option>
+       </select>
+     </div>
+     <div class="campo"><label>Senha</label><input type="password" id="nu-senha" placeholder="Senha de acesso"/></div>
+     <div class="campo" id="campo-abas-perm">
+       <label>Abas permitidas</label>
+       ${checkboxes}
+     </div>`,
+    () => {
+      const nome  = el('nu-nome').value.trim(); if (!nome) return;
+      const senha = el('nu-senha').value;       if (!senha) return;
+      const perfil = el('nu-perfil').value;
+      const abas = perfil === 'Admin' ? null : _lerAbasSelecionadas();
+      usuariosLogin.push({ id:uid(), nome, perfil, senha:btoa(senha), abas });
+      localStorage.setItem('clb_usr', JSON.stringify(usuariosLogin));
+      const sel = el('login-nome');
+      if (sel) sel.innerHTML = usuariosLogin.map(u=>`<option value="${u.id}">${u.nome} (${u.perfil})</option>`).join('');
+      renderConfig();
+    }, '+ Criar Usuário');
+}
+
+function toggleAbasConfig(perfil) {
+  const campo = el('campo-abas-perm');
+  if (campo) campo.style.display = perfil === 'Admin' ? 'none' : '';
+}
+
+function modalEditarSenha(uid_val) {
+  const user = usuariosLogin.find(u=>u.id===uid_val); if (!user) return;
+  abrirModal(`🔑 Alterar Senha — ${user.nome}`,
+    `<div class="campo"><label>Nova Senha</label><input type="password" id="es-nova" placeholder="Nova senha"/></div>
+     <div class="campo"><label>Confirmar</label><input type="password" id="es-conf" placeholder="Repita a senha"/></div>`,
+    () => {
+      const nova = el('es-nova').value; const conf = el('es-conf').value;
+      if (!nova || nova !== conf) { alert('Senhas não conferem.'); return; }
+      user.senha = btoa(nova);
+      localStorage.setItem('clb_usr', JSON.stringify(usuariosLogin));
+      alert('Senha alterada com sucesso!');
+    }, '✔ Salvar');
+}
+
+function modalEditarAbas(uid_val) {
+  const user = usuariosLogin.find(u => u.id === uid_val); if (!user) return;
+  const checkboxes = _checkboxesAbas(user.abas || ABAS_LISTA.map(a => a.id));
+  abrirModal(`🔒 Abas permitidas — ${user.nome}`,
+    `<p style="font-size:13px;color:#666;margin-bottom:12px;">Selecione quais abas este usuário poderá acessar.</p>
+     <div class="campo">${checkboxes}</div>`,
+    () => {
+      user.abas = _lerAbasSelecionadas();
+      localStorage.setItem('clb_usr', JSON.stringify(usuariosLogin));
+      // Se o usuário editado for o logado, reaplica permissões imediatamente
+      if (sessaoAtual && sessaoAtual.id === user.id) aplicarPermissoesAbas();
+      renderConfig();
+    }, '✔ Salvar');
+}
+
+function excluirUsuario(uid_val) {
+  if (!confirm('Excluir usuário?')) return;
+  usuariosLogin = usuariosLogin.filter(u=>u.id!==uid_val);
+  localStorage.setItem('clb_usr', JSON.stringify(usuariosLogin));
+  renderConfig();
+}
+
+function exportarBackup() {
+  const dados = { pacientes, contas, caixa, agenda, convenios, estoque, exportado: new Date().toISOString() };
+  const json = JSON.stringify(dados, null, 2);
+  const blob = new Blob([json], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_clinica_bruna_${hoje().replace('/','_')}.json`;
+  a.click();
+}
+
+function limparMes() {
+  if (!confirm('Isso irá apagar TODOS os lançamentos de caixa, agenda e os dados do mês. Os pacientes e contas serão mantidos. Confirmar?')) return;
+  caixa  = [];
+  agenda = [];
+  atualizar();
+  alert('Dados do mês limpos. Pacientes e contas mantidos.');
+}
+
+// ════════════════════════════════════════════
+// NAVEGAÇÃO
+// ════════════════════════════════════════════
+
+function trocarAba(nome) {
+  document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+  document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+  event.target.classList.add('ativa');
+  el('secao-' + nome).classList.add('ativa');
+  if (nome === 'caixa')      renderCaixa();
+  if (nome === 'agenda')     renderAgenda();
+  if (nome === 'pacientes')  renderPacientes();
+  if (nome === 'convenios')  renderConvenios();
+  if (nome === 'estoque')    renderEstoque();
+  if (nome === 'contas')     renderContas();
+  if (nome === 'fluxo')      renderFluxo();
+  if (nome === 'fechamento') renderFechamento();
+  if (nome === 'bpo')        renderBPO();
+  if (nome === 'config')     renderConfig();
+}
+
+// ════════════════════════════════════════════
+// ATUALIZAR TUDO
+// ════════════════════════════════════════════
+
+function atualizar() {
+  salvar();
+  atualizarHeader();
+  const ativa = document.querySelector('.secao.ativa');
+  if (!ativa) return;
+  const id = ativa.id.replace('secao-','');
+  if (id === 'caixa')      renderCaixa();
+  if (id === 'agenda')     renderAgenda();
+  if (id === 'pacientes')  renderPacientes();
+  if (id === 'convenios')  renderConvenios();
+  if (id === 'estoque')    renderEstoque();
+  if (id === 'contas')     renderContas();
+  if (id === 'fluxo')      renderFluxo();
+  if (id === 'fechamento') renderFechamento();
+  if (id === 'bpo')        renderBPO();
+  if (id === 'config')     renderConfig();
+}
+
+// ════════════════════════════════════════════
+// INICIALIZAR
+// ════════════════════════════════════════════
+verificarLogin();
+
+// Registro do Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('SW registrado — app funciona offline'))
+    .catch(err => console.warn('SW não registrado:', err));
+}
+</script>
+</body>
+</html>

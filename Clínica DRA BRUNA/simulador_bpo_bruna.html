@@ -1,0 +1,2308 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="BPO Simulador"/>
+  <meta name="theme-color" content="#1a5f8a"/>
+  <link rel="manifest" href="manifest_simulador.json"/>
+  <link rel="apple-touch-icon" href="icon_simulador.svg"/>
+  <title>Simulador BPO — Clínica Dra. Bruna</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul:       #1a5f8a;
+      --azul-claro: #2d8fc4;
+      --verde:      #1e8a5e;
+      --verde-claro:#27ae60;
+      --laranja:    #e07b1a;
+      --vermelho:   #c0392b;
+      --roxo:       #7b3fb0;
+      --cinza:      #f4f6f9;
+      --borda:      #dde3ea;
+      --texto:      #2c3e50;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #eef2f7;
+      color: var(--texto);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ─────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, #0d3d5e, #1a5f8a, #2d8fc4);
+      color: #fff;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-info h1 { font-size: 20px; font-weight: 800; }
+    .header-info p  { font-size: 13px; opacity: .8; margin-top: 2px; }
+    .header-mes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 10px;
+      padding: 10px 16px;
+    }
+    .header-mes label { font-size: 12px; opacity: .8; }
+    .header-mes select {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .header-mes select option { color: var(--texto); background: #fff; }
+
+    /* ── ABAS ───────────────────────────── */
+    .abas {
+      background: #fff;
+      border-bottom: 2px solid var(--borda);
+      display: flex;
+      overflow-x: auto;
+      padding: 0 24px;
+    }
+    .aba {
+      padding: 14px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+    .aba:hover { color: var(--azul); }
+    .aba.ativa { color: var(--azul); border-bottom-color: var(--azul); }
+
+    /* ── LAYOUT ─────────────────────────── */
+    .pagina { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+    .secao { display: none; }
+    .secao.ativa { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media(max-width:700px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* ── CARD ───────────────────────────── */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+      margin-bottom: 20px;
+    }
+    .card-titulo {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--cinza);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-titulo .icone {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .icone-verde   { background: #e8f7f0; color: var(--verde); }
+    .icone-vermelho{ background: #fdecea; color: var(--vermelho); }
+    .icone-azul    { background: #e8f2fa; color: var(--azul); }
+    .icone-laranja { background: #fef3e8; color: var(--laranja); }
+    .icone-roxo    { background: #f4eeff; color: var(--roxo); }
+
+    /* ── CAMPO ───────────────────────────── */
+    .campo { margin-bottom: 14px; }
+    .campo label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .campo input, .campo select {
+      width: 100%;
+      border: 1.5px solid var(--borda);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--texto);
+      background: #fafcff;
+      transition: border-color .2s;
+    }
+    .campo input:focus, .campo select:focus {
+      outline: none;
+      border-color: var(--azul-claro);
+      background: #fff;
+    }
+    .campo .hint {
+      font-size: 11.5px;
+      color: #aaa;
+      margin-top: 3px;
+    }
+
+    /* ── KPI CARDS ───────────────────────── */
+    .kpi {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.07);
+      text-align: center;
+      border-top: 4px solid var(--azul);
+    }
+    .kpi.verde   { border-top-color: var(--verde); }
+    .kpi.vermelho{ border-top-color: var(--vermelho); }
+    .kpi.laranja { border-top-color: var(--laranja); }
+    .kpi.roxo    { border-top-color: var(--roxo); }
+
+    .kpi-valor {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--azul);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .kpi.verde    .kpi-valor { color: var(--verde); }
+    .kpi.vermelho .kpi-valor { color: var(--vermelho); }
+    .kpi.laranja  .kpi-valor { color: var(--laranja); }
+    .kpi.roxo     .kpi-valor { color: var(--roxo); }
+
+    .kpi-label { font-size: 12px; color: #888; font-weight: 600; }
+    .kpi-sub   { font-size: 11px; color: #bbb; margin-top: 3px; }
+
+    /* ── DRE ─────────────────────────────── */
+    .dre-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 7px;
+      margin-bottom: 4px;
+      font-size: 13.5px;
+    }
+    .dre-linha.entrada  { background: #f0faf5; }
+    .dre-linha.saida    { background: #fef5f5; }
+    .dre-linha.subtotal { background: #e8f2fa; font-weight: 700; }
+    .dre-linha.total    { background: #1a5f8a; color: #fff; font-weight: 800; font-size: 15px; border-radius: 9px; padding: 12px 16px; margin-top: 8px; }
+    .dre-linha.total.positivo { background: var(--verde); }
+    .dre-linha.total.negativo { background: var(--vermelho); }
+    .dre-linha.indentado { padding-left: 28px; font-size: 13px; color: #555; }
+    .dre-linha .dre-desc { flex: 1; }
+    .dre-linha .dre-val  { font-weight: 700; min-width: 110px; text-align: right; }
+    .dre-linha.entrada .dre-val  { color: var(--verde); }
+    .dre-linha.saida .dre-val    { color: var(--vermelho); }
+    .dre-linha.subtotal .dre-val { color: var(--azul); }
+    .dre-separador { height: 1px; background: var(--borda); margin: 10px 0; }
+
+    /* ── TABELA RECEBÍVEIS ───────────────── */
+    .tabela-sim {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .tabela-sim thead th {
+      background: var(--roxo);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .tabela-sim tbody tr:nth-child(even) { background: #f7f4ff; }
+    .tabela-sim tbody td { padding: 9px 14px; border-bottom: 1px solid #ede8f7; vertical-align: middle; }
+    .tabela-sim tfoot td { background: #2c1a5e; color: #fff; font-weight: 700; padding: 10px 14px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-verde   { background: #e0f5eb; color: var(--verde); }
+    .badge-vermelho{ background: #fdecea; color: var(--vermelho); }
+    .badge-laranja { background: #fef3e8; color: var(--laranja); }
+
+    /* ── TABELA PAGAMENTOS ───────────────── */
+    .tabela-pag thead th { background: var(--verde); }
+    .tabela-pag tbody tr:nth-child(even) { background: #f0faf5; }
+    .tabela-pag tbody td { padding: 9px 14px; border-bottom: 1px solid #d0ead9; }
+    .tabela-pag tfoot td { background: #145c3f; color: #fff; font-weight: 700; padding: 10px 14px; }
+
+    /* ── BOTÕES ──────────────────────────── */
+    .btn {
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-azul    { background: var(--azul); color: #fff; }
+    .btn-verde   { background: var(--verde); color: #fff; }
+    .btn-vermelho{ background: var(--vermelho); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--borda); color: #555; }
+
+    /* ── BARRA DE PROGRESSO ──────────────── */
+    .barra-wrap { background: #e8ecf2; border-radius: 8px; height: 10px; overflow: hidden; margin-top: 6px; }
+    .barra { height: 100%; border-radius: 8px; transition: width .4s; }
+    .barra-verde   { background: var(--verde); }
+    .barra-laranja { background: var(--laranja); }
+    .barra-vermelho{ background: var(--vermelho); }
+
+    /* ── ALERTA ──────────────────────────── */
+    .alerta {
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .alerta-verde   { background: #edfaf5; border-left: 4px solid var(--verde); }
+    .alerta-laranja { background: #fff8ec; border-left: 4px solid var(--laranja); }
+    .alerta-vermelho{ background: #fff5f5; border-left: 4px solid var(--vermelho); }
+    .alerta strong  { display: block; margin-bottom: 2px; }
+
+    /* ── INPUT MOEDA INLINE ──────────────── */
+    td input.td-input {
+      width: 100%;
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fafcff;
+    }
+    td input.td-input:focus { outline: none; border-color: var(--azul-claro); }
+
+    /* ── RODAPÉ ──────────────────────────── */
+    .rodape-sim {
+      text-align: center;
+      color: #bbb;
+      font-size: 12px;
+      padding: 24px 0 8px;
+    }
+
+    /* ── RELATÓRIO ───────────────────────── */
+    .rel-capa {
+      background: linear-gradient(135deg, #0d3d5e, #1a5f8a, #2d8fc4);
+      color: #fff;
+      border-radius: 14px;
+      padding: 36px 40px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .rel-capa h2 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .rel-capa p  { font-size: 13px; opacity: .85; }
+    .rel-capa .rel-mes {
+      text-align: right;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 10px;
+      padding: 12px 20px;
+    }
+    .rel-capa .rel-mes .rel-mes-val { font-size: 26px; font-weight: 900; }
+    .rel-capa .rel-mes .rel-mes-sub { font-size: 11px; opacity: .7; }
+
+    .rel-secao-titulo {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--azul);
+      border-bottom: 2px solid var(--azul);
+      padding-bottom: 6px;
+      margin: 24px 0 14px;
+    }
+
+    .rel-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .rel-kpi {
+      background: #f4f7fc;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--azul);
+    }
+    .rel-kpi.verde   { border-left-color: var(--verde); }
+    .rel-kpi.vermelho{ border-left-color: var(--vermelho); }
+    .rel-kpi.laranja { border-left-color: var(--laranja); }
+    .rel-kpi.roxo    { border-left-color: var(--roxo); }
+    .rel-kpi-val  { font-size: 19px; font-weight: 800; color: var(--azul); margin-bottom: 2px; }
+    .rel-kpi.verde    .rel-kpi-val { color: var(--verde); }
+    .rel-kpi.vermelho .rel-kpi-val { color: var(--vermelho); }
+    .rel-kpi.laranja  .rel-kpi-val { color: var(--laranja); }
+    .rel-kpi.roxo     .rel-kpi-val { color: var(--roxo); }
+    .rel-kpi-label { font-size: 11.5px; color: #666; font-weight: 600; }
+
+    .rel-tabela {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .rel-tabela thead th {
+      background: var(--azul);
+      color: #fff;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .rel-tabela tbody tr:nth-child(even) { background: #f4f7fc; }
+    .rel-tabela tbody td { padding: 7px 12px; border-bottom: 1px solid #e0e6ef; }
+    .rel-tabela tfoot td { background: #1a3a5c; color: #fff; font-weight: 700; padding: 8px 12px; }
+
+    .rel-dre-linha {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+    .rel-dre-linha.entrada  { background: #f0faf5; }
+    .rel-dre-linha.saida    { background: #fef5f5; }
+    .rel-dre-linha.subtotal { background: #e8f2fa; font-weight: 700; }
+    .rel-dre-linha.total    { background: var(--verde); color: #fff; font-weight: 800; font-size: 14px; border-radius: 8px; padding: 10px 14px; margin-top: 6px; }
+    .rel-dre-linha.total.neg { background: var(--vermelho); }
+    .rel-dre-linha.indent   { padding-left: 24px; font-size: 12px; color: #555; }
+    .rel-dre-linha .dval    { font-weight: 700; }
+    .rel-dre-linha.entrada .dval  { color: var(--verde); }
+    .rel-dre-linha.saida .dval    { color: var(--vermelho); }
+    .rel-dre-linha.subtotal .dval { color: var(--azul); }
+    .rel-sep { height: 1px; background: #dde3ea; margin: 7px 0; }
+
+    .rel-checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .rel-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f4f7fc;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .rel-insights { margin-top: 4px; }
+    .rel-insight {
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      margin-bottom: 7px;
+      line-height: 1.5;
+      border-left: 4px solid;
+    }
+    .rel-insight.verde   { background: #edfaf5; border-color: var(--verde); }
+    .rel-insight.laranja { background: #fff8ec; border-color: var(--laranja); }
+    .rel-insight.vermelho{ background: #fff5f5; border-color: var(--vermelho); }
+
+    .rel-assinatura {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 40px;
+      padding-top: 16px;
+    }
+    .rel-ass-bloco { text-align: center; }
+    .rel-ass-linha { border-top: 1.5px solid #888; margin-bottom: 6px; }
+    .rel-ass-nome  { font-size: 12px; font-weight: 700; color: var(--azul); }
+    .rel-ass-cargo { font-size: 11px; color: #888; }
+
+    .btn-pdf {
+      background: var(--vermelho);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity .2s;
+    }
+    .btn-pdf:hover { opacity: .85; }
+
+    /* ── METAS ───────────────────────────── */
+    .meta-item { margin-bottom: 16px; }
+    .meta-item label { display:block; font-size:12px; font-weight:600; color:#666; margin-bottom:5px; }
+    .meta-item input { width:100%; border:1.5px solid var(--borda); border-radius:8px; padding:8px 12px; font-size:13.5px; font-family:inherit; color:var(--texto); background:#fafcff; }
+    .meta-item input:focus { outline:none; border-color:var(--azul-claro); }
+
+    .meta-linha { border-radius:10px; padding:14px 16px; margin-bottom:10px; }
+    .meta-linha-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .meta-linha-label { font-size:13px; font-weight:700; color:var(--texto); }
+    .meta-linha-pct { font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:20px; }
+    .meta-linha-vals { display:flex; gap:20px; font-size:12px; color:#888; margin-bottom:8px; flex-wrap:wrap; }
+    .meta-linha-vals span { display:flex; flex-direction:column; gap:2px; }
+    .meta-linha-vals strong { font-size:13.5px; }
+
+    /* ── HISTÓRICO ───────────────────────── */
+    .hist-tabela { width:100%; border-collapse:collapse; font-size:13px; }
+    .hist-tabela thead th { background:var(--azul); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .hist-tabela tbody tr { cursor:pointer; transition:background .15s; }
+    .hist-tabela tbody tr:hover { background:#eef4fb !important; }
+    .hist-tabela tbody tr:nth-child(even) { background:#f7f9fc; }
+    .hist-tabela tbody td { padding:10px 14px; border-bottom:1px solid #e4eaf2; vertical-align:middle; }
+    .trend-up   { color:var(--verde); font-weight:700; font-size:12px; }
+    .trend-down { color:var(--vermelho); font-weight:700; font-size:12px; }
+    .trend-neu  { color:#bbb; font-size:12px; }
+    .hist-mini-bar { display:flex; align-items:center; gap:8px; }
+    .hist-bar-wrap { flex:1; background:#e8ecf2; border-radius:4px; height:8px; overflow:hidden; min-width:60px; }
+    .hist-bar { height:100%; border-radius:4px; }
+
+    /* ── BTN SALVAR ──────────────────────── */
+    .btn-salvar {
+      background: rgba(255,255,255,.18);
+      border: 1.5px solid rgba(255,255,255,.4);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-salvar:hover { background: rgba(255,255,255,.3); }
+
+    /* ── MODAL ───────────────────────────── */
+    .modal-overlay {
+      position: fixed; top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,.5); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 9999; padding: 20px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 18px; padding: 28px 30px;
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 70px rgba(0,0,0,.3);
+      animation: modalIn .18s ease;
+    }
+    @keyframes modalIn { from { transform:scale(.94); opacity:0; } to { transform:scale(1); opacity:1; } }
+    .modal-titulo { font-size: 16px; font-weight: 800; color: var(--azul); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--cinza); }
+    .modal-acoes  { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid var(--borda); }
+
+    /* ── CAIXA DO DIA ─────────────────────── */
+    .caixa-saudacao { font-size: 22px; font-weight: 900; color: var(--azul); margin-bottom: 4px; }
+    .caixa-data-txt { font-size: 13.5px; color: #888; }
+    .btn-acao-rapida {
+      background: #fff; border: 2px solid var(--borda); border-radius: 14px;
+      padding: 20px 14px; cursor: pointer; text-align: center;
+      transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .btn-acao-rapida:hover { border-color: var(--azul); background: #f0f6ff; transform: translateY(-2px); }
+    .btn-acao-rapida .acao-icone { font-size: 30px; line-height:1; }
+    .btn-acao-rapida .acao-label { font-size: 13px; font-weight: 700; color: var(--azul); }
+    .btn-acao-rapida .acao-sub   { font-size: 11.5px; color: #aaa; }
+    .lancamento-hoje {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 6px;
+      border-left: 3px solid var(--borda); background: #f8fafc;
+    }
+    .lancamento-hoje.entrada { border-left-color: var(--verde);    background: #f0faf5; }
+    .lancamento-hoje.saida   { border-left-color: var(--vermelho); background: #fff5f5; }
+
+    /* ── PRINT ───────────────────────────── */
+    @media print {
+      body { background: #fff !important; font-size: 11px; }
+      .header, .abas, .btn-pdf, .btn-imprimir-wrap { display: none !important; }
+      .pagina { max-width: 100% !important; padding: 0 !important; }
+      .secao { display: none !important; }
+      #secao-relatorio { display: block !important; }
+      .card { box-shadow: none !important; border: 1px solid #dde3ea; }
+      .rel-kpi-grid { grid-template-columns: repeat(4,1fr); }
+      .rel-checks   { grid-template-columns: repeat(3,1fr); }
+      .rel-capa { border-radius: 8px; padding: 24px 28px; }
+      page { size: A4; margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MODAL GLOBAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="fecharModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-titulo" id="modal-titulo"></div>
+    <div id="modal-corpo"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-azul"   id="modal-confirmar">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-info">
+    <h1>Simulador BPO Financeiro</h1>
+    <p>Clínica Odontológica — Dra. Bruna &nbsp;|&nbsp; Nova Iguaçu, RJ</p>
+  </div>
+  <div class="header-mes">
+    <label>Mês de referência</label>
+    <select id="mes-ref" onchange="trocarMesSelect()">
+      <option value="Janeiro">Janeiro</option>
+      <option value="Fevereiro">Fevereiro</option>
+      <option value="Março">Março</option>
+      <option value="Abril">Abril</option>
+      <option value="Maio">Maio</option>
+      <option value="Junho" selected>Junho</option>
+      <option value="Julho">Julho</option>
+      <option value="Agosto">Agosto</option>
+      <option value="Setembro">Setembro</option>
+      <option value="Outubro">Outubro</option>
+      <option value="Novembro">Novembro</option>
+      <option value="Dezembro">Dezembro</option>
+    </select>
+    <span>/ 2026</span>
+  </div>
+  <button class="btn-salvar" onclick="salvarMesAtual(false)" title="Salvar dados do mês atual">&#128190; Salvar Mês</button>
+</div>
+
+<!-- ABAS -->
+<div class="abas">
+  <div class="aba ativa" onclick="trocarAba('lancamentos')">Lançamentos</div>
+  <div class="aba" onclick="trocarAba('dre')">DRE Gerencial</div>
+  <div class="aba" onclick="trocarAba('recebiveis')">Contas a Receber</div>
+  <div class="aba" onclick="trocarAba('pagamentos')">Contas a Pagar</div>
+  <div class="aba" onclick="trocarAba('kpis')">Indicadores</div>
+  <div class="aba" onclick="trocarAba('fluxo')">Fluxo de Caixa</div>
+  <div class="aba" onclick="trocarAba('metas')">&#127919; Metas</div>
+  <div class="aba" onclick="trocarAba('historico')">&#128197; Histórico</div>
+  <div class="aba" onclick="trocarAba('relatorio')" style="color:var(--vermelho);">&#128196; Relatório PDF</div>
+</div>
+
+<div class="pagina">
+
+  <!-- ══════════════ ABA: LANÇAMENTOS ══════════════ -->
+  <div class="secao ativa" id="secao-lancamentos">
+
+    <div class="grid-2">
+
+      <!-- RECEITAS -->
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-verde">&#8679;</div>
+          Receitas do Mês
+        </div>
+
+        <div class="campo">
+          <label>Consultas Particulares — quantidade de atendimentos</label>
+          <input type="number" id="qtd-particular" value="55" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Ticket médio por atendimento particular (R$)</label>
+          <input type="number" id="ticket-particular" value="135" min="0" oninput="atualizarTudo()"/>
+          <span class="hint">Valor médio recebido por consulta particular</span>
+        </div>
+        <div class="campo">
+          <label>Repasse de Planos Odontológicos (R$)</label>
+          <input type="number" id="receita-planos" value="2340" min="0" oninput="atualizarTudo()"/>
+          <span class="hint">Repasse recebido no mês (geralmente do mês anterior)</span>
+        </div>
+        <div class="campo">
+          <label>Outras receitas (R$)</label>
+          <input type="number" id="outras-receitas" value="0" min="0" oninput="atualizarTudo()"/>
+          <span class="hint">Venda de produtos, procedimentos extras, etc.</span>
+        </div>
+
+        <div style="background:#f0faf5; border-radius:10px; padding:14px 16px; margin-top:8px;">
+          <div style="font-size:12px; color:#888; margin-bottom:4px;">RECEITA BRUTA TOTAL</div>
+          <div id="total-receita" style="font-size:24px; font-weight:800; color:var(--verde);">R$ 0,00</div>
+        </div>
+      </div>
+
+      <!-- DESPESAS FIXAS -->
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-vermelho">&#8681;</div>
+          Despesas Fixas
+        </div>
+
+        <div class="campo">
+          <label>Arrendamento da clínica (R$)</label>
+          <input type="number" id="arrendamento" value="1800" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Salário da atendente (R$)</label>
+          <input type="number" id="salario-atendente" value="1400" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Energia elétrica (R$)</label>
+          <input type="number" id="energia" value="320" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Internet + Telefone (R$)</label>
+          <input type="number" id="internet" value="189" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Outras despesas fixas (R$)</label>
+          <input type="number" id="outras-fixas" value="0" min="0" oninput="atualizarTudo()"/>
+        </div>
+
+        <div style="background:#fef5f5; border-radius:10px; padding:14px 16px; margin-top:8px;">
+          <div style="font-size:12px; color:#888; margin-bottom:4px;">TOTAL DESPESAS FIXAS</div>
+          <div id="total-fixas" style="font-size:24px; font-weight:800; color:var(--vermelho);">R$ 0,00</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid-2">
+
+      <!-- DESPESAS VARIÁVEIS -->
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-laranja">&#8645;</div>
+          Despesas Variáveis
+        </div>
+
+        <div class="campo">
+          <label>Materiais odontológicos (R$)</label>
+          <input type="number" id="materiais" value="680" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Laboratório de prótese (R$)</label>
+          <input type="number" id="laboratorio" value="1200" min="0" oninput="atualizarTudo()"/>
+        </div>
+        <div class="campo">
+          <label>Outros custos variáveis (R$)</label>
+          <input type="number" id="outros-variaveis" value="0" min="0" oninput="atualizarTudo()"/>
+        </div>
+
+        <div style="background:#fff8ec; border-radius:10px; padding:14px 16px; margin-top:8px;">
+          <div style="font-size:12px; color:#888; margin-bottom:4px;">TOTAL CUSTOS VARIÁVEIS</div>
+          <div id="total-variaveis" style="font-size:24px; font-weight:800; color:var(--laranja);">R$ 0,00</div>
+        </div>
+      </div>
+
+      <!-- PRÓ-LABORE E IMPOSTOS -->
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-roxo">&#9783;</div>
+          Pró-labore e Impostos
+        </div>
+
+        <div class="campo">
+          <label>Pró-labore da Dra. Bruna (R$)</label>
+          <input type="number" id="prolabore" value="2500" min="0" oninput="atualizarTudo()"/>
+          <span class="hint">Remuneração da dentista pelo seu trabalho na clínica</span>
+        </div>
+        <div class="campo">
+          <label>Alíquota de impostos sobre receita (%)</label>
+          <input type="number" id="aliquota" value="4" min="0" max="100" step="0.1" oninput="atualizarTudo()"/>
+          <span class="hint">DAS Simples Nacional — verifique com o contador</span>
+        </div>
+        <div class="campo">
+          <label>Saldo inicial do mês (R$)</label>
+          <input type="number" id="saldo-inicial" value="1200" min="0" oninput="atualizarTudo()"/>
+          <span class="hint">Quanto havia em caixa no início do mês</span>
+        </div>
+
+        <div style="background:#f4eeff; border-radius:10px; padding:14px 16px; margin-top:8px;">
+          <div style="font-size:12px; color:#888; margin-bottom:4px;">IMPOSTOS DO MÊS</div>
+          <div id="total-impostos" style="font-size:24px; font-weight:800; color:var(--roxo);">R$ 0,00</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RESUMO RÁPIDO -->
+    <div class="card">
+      <div class="card-titulo">
+        <div class="icone icone-azul">&#9998;</div>
+        Resumo do Mês — <span id="resumo-mes-titulo">Junho 2026</span>
+      </div>
+      <div class="grid-4" id="resumo-grid">
+        <div class="kpi verde">
+          <div class="kpi-valor" id="r-receita">R$ 0</div>
+          <div class="kpi-label">Receita Bruta</div>
+        </div>
+        <div class="kpi vermelho">
+          <div class="kpi-valor" id="r-despesas">R$ 0</div>
+          <div class="kpi-label">Total de Despesas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-valor" id="r-resultado-op">R$ 0</div>
+          <div class="kpi-label">Resultado Operacional</div>
+        </div>
+        <div class="kpi" id="kpi-final">
+          <div class="kpi-valor" id="r-lucro">R$ 0</div>
+          <div class="kpi-label">Lucro / Prejuízo Final</div>
+          <div class="kpi-sub" id="r-lucro-sub"></div>
+        </div>
+      </div>
+      <div id="alerta-resultado" style="margin-top:16px;"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════ ABA: DRE ══════════════ -->
+  <div class="secao" id="secao-dre">
+    <div class="grid-2" style="align-items:start;">
+
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-azul">&#9998;</div>
+          DRE Gerencial — <span id="dre-mes-titulo">Junho 2026</span>
+        </div>
+
+        <div id="dre-corpo"></div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-titulo">
+            <div class="icone icone-verde">&#9650;</div>
+            Composição da Receita
+          </div>
+          <div id="composicao-receita"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-titulo">
+            <div class="icone icone-vermelho">&#9660;</div>
+            Composição das Despesas
+          </div>
+          <div id="composicao-despesas"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-titulo">
+            <div class="icone icone-laranja">&#9679;</div>
+            Análise do BPO
+          </div>
+          <div id="analise-bpo"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ ABA: CONTAS A RECEBER ══════════════ -->
+  <div class="secao" id="secao-recebiveis">
+    <div class="card">
+      <div class="card-titulo" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <div class="icone icone-roxo">&#10003;</div>
+          Controle de Recebíveis Particulares
+        </span>
+        <button class="btn btn-azul" onclick="adicionarRecebivel()">+ Novo Paciente</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="tabela-sim" id="tabela-recebiveis" style="table-layout:fixed; min-width:700px;">
+          <colgroup>
+            <col style="width:14%;"/>
+            <col style="width:22%;"/>
+            <col style="width:14%;"/>
+            <col style="width:13%;"/>
+            <col style="width:13%;"/>
+            <col style="width:14%;"/>
+            <col style="width:10%;"/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Tratamento</th>
+              <th>Valor Total</th>
+              <th>Valor Pago</th>
+              <th>Em Aberto</th>
+              <th>Vencimento</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-recebiveis"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">TOTAL GERAL</td>
+              <td id="rec-total-geral">R$ 0,00</td>
+              <td id="rec-total-pago">R$ 0,00</td>
+              <td id="rec-total-aberto">R$ 0,00</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="recebiveis-alertas" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ABA: CONTAS A PAGAR ══════════════ -->
+  <div class="secao" id="secao-pagamentos">
+    <div class="card">
+      <div class="card-titulo" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <div class="icone icone-verde">&#128197;</div>
+          Calendário de Pagamentos — <span id="pag-mes-titulo">Junho 2026</span>
+        </span>
+        <button class="btn btn-verde" onclick="adicionarPagamento()">+ Nova Conta</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="tabela-sim tabela-pag" style="table-layout:fixed; min-width:600px;">
+          <colgroup>
+            <col style="width:13%;"/>
+            <col style="width:32%;"/>
+            <col style="width:15%;"/>
+            <col style="width:18%;"/>
+            <col style="width:12%;"/>
+            <col style="width:10%;"/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Vencimento</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Forma de Pagamento</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pagamentos"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">TOTAL DE OBRIGAÇÕES</td>
+              <td id="pag-total">R$ 0,00</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="pagamentos-alertas" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ABA: INDICADORES ══════════════ -->
+  <div class="secao" id="secao-kpis">
+
+    <div class="grid-4" style="margin-bottom:20px;" id="kpis-grid"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-azul">&#9998;</div>
+          Ponto de Equilíbrio
+        </div>
+        <div id="pe-corpo"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-laranja">&#9650;</div>
+          Mix Receitas: Particular × Planos
+        </div>
+        <div id="mix-corpo"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-titulo">
+        <div class="icone icone-verde">&#9733;</div>
+        Análise de Desempenho do Mês
+      </div>
+      <div id="desempenho-corpo"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════ ABA: FLUXO DE CAIXA ══════════════ -->
+  <div class="secao" id="secao-fluxo">
+    <div class="card">
+      <div class="card-titulo" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <div class="icone icone-azul">&#8651;</div>
+          Fluxo de Caixa — <span id="fluxo-mes-titulo">Junho 2026</span>
+        </span>
+        <button class="btn btn-azul" onclick="adicionarLancamento()">+ Lançamento</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="tabela-sim" style="table-layout:fixed; min-width:600px;">
+          <colgroup>
+            <col style="width:11%;"/>
+            <col style="width:35%;"/>
+            <col style="width:15%;"/>
+            <col style="width:15%;"/>
+            <col style="width:14%;"/>
+            <col style="width:10%;"/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Entrada</th>
+              <th>Saída</th>
+              <th>Saldo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-fluxo"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">TOTAIS DO MÊS</td>
+              <td id="fluxo-total-entrada">R$ 0,00</td>
+              <td id="fluxo-total-saida">R$ 0,00</td>
+              <td id="fluxo-saldo-final">R$ 0,00</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ABA: METAS ══════════════ -->
+  <div class="secao" id="secao-metas">
+
+    <div class="grid-2" style="align-items:start;">
+
+      <!-- Configurar metas -->
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-azul">&#127919;</div>
+          Definir Metas — <span id="metas-mes-titulo">Junho 2026</span>
+        </div>
+        <p style="font-size:13px;color:#888;margin-bottom:20px;">Defina os objetivos do mês. As metas ficam salvas no navegador.</p>
+
+        <div class="meta-item">
+          <label>Meta de Receita Bruta (R$)</label>
+          <input type="number" id="meta-receita" value="10000" min="0" oninput="salvarMetas();renderMetas()"/>
+        </div>
+        <div class="meta-item">
+          <label>Meta de Atendimentos Particulares</label>
+          <input type="number" id="meta-atendimentos" value="65" min="0" oninput="salvarMetas();renderMetas()"/>
+        </div>
+        <div class="meta-item">
+          <label>Meta de Ticket Médio (R$)</label>
+          <input type="number" id="meta-ticket" value="150" min="0" oninput="salvarMetas();renderMetas()"/>
+        </div>
+        <div class="meta-item">
+          <label>Meta de Margem de Contribuição (%)</label>
+          <input type="number" id="meta-margem" value="70" min="0" max="100" oninput="salvarMetas();renderMetas()"/>
+        </div>
+        <div class="meta-item">
+          <label>Meta de Resultado Final (R$)</label>
+          <input type="number" id="meta-resultado" value="2000" min="0" oninput="salvarMetas();renderMetas()"/>
+        </div>
+      </div>
+
+      <!-- Metas vs Realizado -->
+      <div class="card">
+        <div class="card-titulo">
+          <div class="icone icone-verde">&#9650;</div>
+          Metas vs. Realizado
+        </div>
+        <div id="metas-vs-corpo"></div>
+      </div>
+
+    </div>
+
+    <!-- Painel de Performance -->
+    <div class="card">
+      <div class="card-titulo">
+        <div class="icone icone-laranja">&#9733;</div>
+        Painel de Performance
+      </div>
+      <div id="metas-painel"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════ ABA: HISTÓRICO ══════════════ -->
+  <div class="secao" id="secao-historico">
+
+    <div class="card">
+      <div class="card-titulo" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <div class="icone icone-azul">&#128197;</div>
+          Histórico Mensal — Clínica Dra. Bruna
+        </span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-azul" onclick="salvarMesAtual(false)">&#128190; Salvar Mês Atual</button>
+          <button class="btn btn-outline" onclick="renderHistorico()">&#8635; Atualizar</button>
+        </div>
+      </div>
+      <div id="historico-corpo">
+        <div class="alerta alerta-laranja">
+          <strong>Nenhum mês salvo ainda.</strong>
+          Clique em "Salvar Mês Atual" para iniciar o histórico da clínica.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card-evolucao" style="display:none;">
+      <div class="card-titulo">
+        <div class="icone icone-verde">&#9650;</div>
+        Evolução dos Indicadores
+      </div>
+      <div id="evolucao-corpo"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════ ABA: RELATÓRIO PDF ══════════════ -->
+  <div class="secao" id="secao-relatorio">
+
+    <!-- Botão imprimir -->
+    <div class="btn-imprimir-wrap" style="display:flex; justify-content:flex-end; margin-bottom:20px; gap:12px;">
+      <button class="btn-pdf" onclick="window.print()">
+        &#128196; Gerar PDF / Imprimir
+      </button>
+    </div>
+
+    <!-- Conteúdo do relatório (id=rel-corpo é preenchido pelo JS) -->
+    <div id="rel-corpo"></div>
+
+  </div>
+
+  <div class="rodape-sim">Simulador BPO Financeiro &nbsp;|&nbsp; Clínica Dra. Bruna &nbsp;|&nbsp; 2026</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DADOS INICIAIS
+// ══════════════════════════════════════════════
+
+let recebiveis = [
+  { paciente:'Carlos M.',  tratamento:'Prótese total superior', total:3200, pago:1600, venc:'15/07', status:'Em dia' },
+  { paciente:'Joana P.',   tratamento:'Clareamento + ajuste',   total:900,  pago:450,  venc:'05/07', status:'Em dia' },
+  { paciente:'Roberto S.', tratamento:'Canal + coroa',          total:1800, pago:600,  venc:'20/06', status:'Atrasado' },
+  { paciente:'Fátima L.',  tratamento:'Extração + placa',       total:650,  pago:650,  venc:'—',     status:'Quitado' },
+];
+
+let pagamentos = [
+  { venc:'03/06', desc:'Arrendamento da clínica',    valor:1800, forma:'Transferência', pago:true },
+  { venc:'05/06', desc:'Materiais — Dental Speed',   valor:680,  forma:'Boleto',        pago:true },
+  { venc:'10/06', desc:'Conta de energia elétrica',  valor:320,  forma:'Débito auto.',  pago:true },
+  { venc:'10/06', desc:'Internet + Telefone',        valor:189,  forma:'Débito auto.',  pago:true },
+  { venc:'12/06', desc:'Laboratório de prótese',     valor:1200, forma:'Pix',           pago:true },
+  { venc:'20/06', desc:'Salário da atendente',       valor:1400, forma:'Pix',           pago:true },
+  { venc:'28/06', desc:'DAS — Simples Nacional',     valor:380,  forma:'Boleto',        pago:false },
+];
+
+let fluxo = [
+  { data:'01/06', desc:'Saldo inicial',                   entrada:0,    saida:0    },
+  { data:'02/06', desc:'Consultas particulares (Pix)',     entrada:950,  saida:0    },
+  { data:'03/06', desc:'Pagamento arrendamento',           entrada:0,    saida:1800 },
+  { data:'05/06', desc:'Consultas particulares',          entrada:1400, saida:0    },
+  { data:'07/06', desc:'Compra de materiais',             entrada:0,    saida:680  },
+  { data:'10/06', desc:'Repasse OdontoPrev (ref. maio)',  entrada:2340, saida:0    },
+  { data:'12/06', desc:'Laboratório de prótese',          entrada:0,    saida:1200 },
+  { data:'15/06', desc:'Consultas particulares',          entrada:1800, saida:0    },
+  { data:'20/06', desc:'Salário atendente',               entrada:0,    saida:1400 },
+  { data:'25/06', desc:'Consultas particulares',          entrada:2100, saida:0    },
+  { data:'28/06', desc:'Conta de energia elétrica',       entrada:0,    saida:320  },
+  { data:'30/06', desc:'Consultas particulares',          entrada:900,  saida:0    },
+];
+
+// ══════════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════════
+
+const fmt = (v) => 'R$ ' + Math.abs(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const val = (id) => parseFloat(document.getElementById(id)?.value || 0) || 0;
+const el  = (id) => document.getElementById(id);
+
+function cor(v) { return v >= 0 ? 'var(--verde)' : 'var(--vermelho)'; }
+
+// ══════════════════════════════════════════════
+// CÁLCULOS CENTRAIS
+// ══════════════════════════════════════════════
+
+function calcular() {
+  const qtdPart     = val('qtd-particular');
+  const ticketPart  = val('ticket-particular');
+  const receitaPart = qtdPart * ticketPart;
+  const receitaPlanos = val('receita-planos');
+  const outrasRec   = val('outras-receitas');
+  const receitaBruta = receitaPart + receitaPlanos + outrasRec;
+
+  const aliquota   = val('aliquota') / 100;
+  const impostos   = receitaBruta * aliquota;
+  const receitaLiq = receitaBruta - impostos;
+
+  const materiais  = val('materiais');
+  const lab        = val('laboratorio');
+  const outrosVar  = val('outros-variaveis');
+  const custosVar  = materiais + lab + outrosVar;
+
+  const margem     = receitaLiq - custosVar;
+  const margemPct  = receitaLiq > 0 ? (margem / receitaLiq) * 100 : 0;
+
+  const arrend     = val('arrendamento');
+  const salario    = val('salario-atendente');
+  const energia    = val('energia');
+  const internet   = val('internet');
+  const outrasFixas= val('outras-fixas');
+  const despFixas  = arrend + salario + energia + internet + outrasFixas;
+
+  const resultOp   = margem - despFixas;
+  const prolabore  = val('prolabore');
+  const resultFinal= resultOp - prolabore;
+
+  const totalDesp  = impostos + custosVar + despFixas + prolabore;
+  const saldoInicial = val('saldo-inicial');
+  const saldoFinal = saldoInicial + receitaBruta - (impostos + custosVar + despFixas + prolabore);
+
+  const ticketMedio = qtdPart > 0 ? receitaPart / qtdPart : 0;
+  const pe = margemPct > 0 ? despFixas / (margemPct / 100) : 0;
+
+  const pctPart   = receitaBruta > 0 ? (receitaPart / receitaBruta) * 100 : 0;
+  const pctPlanos = receitaBruta > 0 ? (receitaPlanos / receitaBruta) * 100 : 0;
+
+  return {
+    receitaPart, receitaPlanos, outrasRec, receitaBruta,
+    impostos, receitaLiq,
+    materiais, lab, outrosVar, custosVar,
+    margem, margemPct,
+    arrend, salario, energia, internet, outrasFixas, despFixas,
+    resultOp, prolabore, resultFinal,
+    totalDesp, saldoInicial, saldoFinal,
+    ticketMedio, pe, qtdPart,
+    pctPart, pctPlanos
+  };
+}
+
+// ══════════════════════════════════════════════
+// ATUALIZAR TUDO
+// ══════════════════════════════════════════════
+
+function atualizarTudo() {
+  const d = calcular();
+  const mes = el('mes-ref').value;
+
+  // Atualiza títulos com mês
+  document.querySelectorAll('#resumo-mes-titulo,#dre-mes-titulo,#pag-mes-titulo,#fluxo-mes-titulo')
+    .forEach(e => e.textContent = mes + ' 2026');
+
+  // Totais nos campos
+  el('total-receita').textContent  = fmt(d.receitaBruta);
+  el('total-fixas').textContent    = fmt(d.despFixas);
+  el('total-variaveis').textContent= fmt(d.custosVar);
+  el('total-impostos').textContent = fmt(d.impostos);
+
+  // KPIs do resumo
+  el('r-receita').textContent     = fmt(d.receitaBruta);
+  el('r-despesas').textContent    = fmt(d.totalDesp);
+  el('r-resultado-op').textContent= fmt(d.resultOp);
+  el('r-resultado-op').style.color= cor(d.resultOp);
+  el('r-lucro').textContent       = fmt(d.resultFinal);
+  el('r-lucro').style.color       = cor(d.resultFinal);
+  el('r-lucro-sub').textContent   = d.resultFinal >= 0 ? 'após pró-labore' : 'déficit no mês';
+
+  const kpiFinal = el('kpi-final');
+  kpiFinal.className = 'kpi ' + (d.resultFinal >= 0 ? 'verde' : 'vermelho');
+
+  // Alerta resultado
+  const alertaEl = el('alerta-resultado');
+  if (d.resultFinal > 0) {
+    alertaEl.innerHTML = `<div class="alerta alerta-verde"><strong>Resultado positivo!</strong>A clínica gerou ${fmt(d.resultFinal)} de lucro líquido após o pró-labore da Dra. Bruna. Considere guardar parte como reserva de emergência.</div>`;
+  } else if (d.resultFinal < 0) {
+    alertaEl.innerHTML = `<div class="alerta alerta-vermelho"><strong>Atenção — déficit de ${fmt(Math.abs(d.resultFinal))}</strong>As despesas superaram a receita. Revisar custos ou aumentar faturamento são as prioridades imediatas.</div>`;
+  } else {
+    alertaEl.innerHTML = `<div class="alerta alerta-laranja"><strong>Resultado neutro.</strong>A clínica cobriu todas as despesas, mas não gerou lucro além do pró-labore.</div>`;
+  }
+
+  renderDRE(d, mes);
+  renderKPIs(d);
+  renderRecebiveis();
+  renderPagamentos();
+  renderFluxo(d);
+  if (el('secao-metas').classList.contains('ativa'))    renderMetas();
+  autoSalvarSessao();
+}
+
+// ══════════════════════════════════════════════
+// DRE
+// ══════════════════════════════════════════════
+
+function linha(tipo, desc, val, indent) {
+  const cls = indent ? 'dre-linha indentado' : `dre-linha ${tipo}`;
+  const sinal = tipo === 'saida' ? '− ' : tipo === 'entrada' ? '+ ' : '';
+  return `<div class="${cls}">
+    <span class="dre-desc">${desc}</span>
+    <span class="dre-val">${sinal}${fmt(val)}</span>
+  </div>`;
+}
+
+function renderDRE(d, mes) {
+  let html = '';
+  html += linha('entrada','(+) Receita Bruta', d.receitaBruta);
+  html += linha('','Consultas Particulares', d.receitaPart, true);
+  html += linha('','Repasse de Planos', d.receitaPlanos, true);
+  if (d.outrasRec > 0) html += linha('','Outras Receitas', d.outrasRec, true);
+  html += linha('saida','(−) Impostos sobre Receita', d.impostos);
+  html += '<div class="dre-separador"></div>';
+  html += linha('subtotal','(=) Receita Líquida', d.receitaLiq);
+  html += '<div class="dre-separador"></div>';
+  html += linha('saida','(−) Custos Variáveis', d.custosVar);
+  html += linha('','Materiais Odontológicos', d.materiais, true);
+  html += linha('','Laboratório de Prótese', d.lab, true);
+  if (d.outrosVar > 0) html += linha('','Outros Variáveis', d.outrosVar, true);
+  html += '<div class="dre-separador"></div>';
+  html += linha('subtotal','(=) Margem de Contribuição (' + d.margemPct.toFixed(1) + '%)', d.margem);
+  html += '<div class="dre-separador"></div>';
+  html += linha('saida','(−) Despesas Fixas', d.despFixas);
+  html += linha('','Arrendamento', d.arrend, true);
+  html += linha('','Salário da Atendente', d.salario, true);
+  html += linha('','Energia Elétrica', d.energia, true);
+  html += linha('','Internet + Telefone', d.internet, true);
+  if (d.outrasFixas > 0) html += linha('','Outras Fixas', d.outrasFixas, true);
+  html += '<div class="dre-separador"></div>';
+  html += linha('subtotal','(=) Resultado Operacional', d.resultOp);
+  html += '<div class="dre-separador"></div>';
+  html += linha('saida','(−) Pró-labore Dra. Bruna', d.prolabore);
+  const classFinal = d.resultFinal >= 0 ? 'total positivo' : 'total negativo';
+  html += `<div class="dre-linha ${classFinal}">
+    <span class="dre-desc">(=) RESULTADO FINAL — ${mes} 2026</span>
+    <span class="dre-val">${fmt(d.resultFinal)}</span>
+  </div>`;
+
+  el('dre-corpo').innerHTML = html;
+
+  // Composição receita
+  const cr = el('composicao-receita');
+  if (d.receitaBruta > 0) {
+    cr.innerHTML = `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>Particular</span><span style="font-weight:700;color:var(--verde)">${d.pctPart.toFixed(1)}% — ${fmt(d.receitaPart)}</span>
+        </div>
+        <div class="barra-wrap"><div class="barra barra-verde" style="width:${d.pctPart}%"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>Planos Odontológicos</span><span style="font-weight:700;color:var(--azul)">${d.pctPlanos.toFixed(1)}% — ${fmt(d.receitaPlanos)}</span>
+        </div>
+        <div class="barra-wrap"><div class="barra" style="width:${d.pctPlanos}%;background:var(--azul-claro)"></div></div>
+      </div>`;
+  }
+
+  // Composição despesas
+  const cd = el('composicao-despesas');
+  if (d.totalDesp > 0) {
+    const items = [
+      { label: 'Impostos',       val: d.impostos,   cor: 'var(--roxo)' },
+      { label: 'Custos Variáveis', val: d.custosVar, cor: 'var(--laranja)' },
+      { label: 'Despesas Fixas', val: d.despFixas,   cor: 'var(--vermelho)' },
+      { label: 'Pró-labore',     val: d.prolabore,   cor: 'var(--azul)' },
+    ];
+    cd.innerHTML = items.map(i => {
+      const pct = (i.val / d.totalDesp * 100).toFixed(1);
+      return `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>${i.label}</span><span style="font-weight:700;color:${i.cor}">${pct}% — ${fmt(i.val)}</span>
+        </div>
+        <div class="barra-wrap"><div class="barra" style="width:${pct}%;background:${i.cor}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Análise BPO
+  const ab = el('analise-bpo');
+  const insights = [];
+  if (d.margemPct >= 70) insights.push({ tipo:'verde', msg:'Margem de contribuição saudável (' + d.margemPct.toFixed(1) + '%). Custos variáveis bem controlados.' });
+  else if (d.margemPct >= 55) insights.push({ tipo:'laranja', msg:'Margem de contribuição em ' + d.margemPct.toFixed(1) + '%. Monitorar custos com laboratório e materiais.' });
+  else insights.push({ tipo:'vermelho', msg:'Margem de contribuição baixa (' + d.margemPct.toFixed(1) + '%). Custos variáveis estão consumindo receita em excesso.' });
+  if (d.pctPlanos > 60) insights.push({ tipo:'laranja', msg:'Alta dependência de planos (' + d.pctPlanos.toFixed(0) + '%). Planos pagam menos que particular. Avaliar estratégia de captação particular.' });
+  if (d.resultFinal > 0) insights.push({ tipo:'verde', msg:'Clínica rentável no mês. Sugestão: destinar ' + fmt(d.resultFinal * 0.3) + ' para reserva de emergência.' });
+  else insights.push({ tipo:'vermelho', msg:'Déficit de ' + fmt(Math.abs(d.resultFinal)) + '. Rever custos ou aumentar faturamento em ' + fmt(Math.abs(d.resultFinal)) + '.' });
+  ab.innerHTML = insights.map(i => `<div class="alerta alerta-${i.tipo}" style="margin-bottom:8px;">${i.msg}</div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// KPIs
+// ══════════════════════════════════════════════
+
+function renderKPIs(d) {
+  const grid = el('kpis-grid');
+  const kpis = [
+    { label:'Ticket Médio',           val: fmt(d.ticketMedio),      sub:'por consulta particular',  cor:'' },
+    { label:'Margem de Contribuição', val: d.margemPct.toFixed(1)+'%', sub:'sobre receita líquida', cor: d.margemPct >= 70 ? 'verde' : d.margemPct >= 55 ? 'laranja' : 'vermelho' },
+    { label:'Ponto de Equilíbrio',    val: fmt(d.pe),               sub:'faturamento mínimo/mês',   cor:'laranja' },
+    { label:'Resultado Final',        val: fmt(d.resultFinal),      sub: d.resultFinal >= 0 ? 'lucro do mês' : 'déficit do mês', cor: d.resultFinal >= 0 ? 'verde' : 'vermelho' },
+    { label:'Receitas Particulares',  val: d.pctPart.toFixed(0)+'%', sub:'do faturamento total',    cor:'' },
+    { label:'Receita Bruta',          val: fmt(d.receitaBruta),     sub:'total do mês',             cor:'verde' },
+    { label:'Despesas Totais',        val: fmt(d.totalDesp),        sub:'incluindo pró-labore',     cor:'vermelho' },
+    { label:'Saldo Final de Caixa',   val: fmt(d.saldoFinal),       sub:'após entradas e saídas',   cor: d.saldoFinal >= 0 ? 'verde' : 'vermelho' },
+  ];
+  grid.innerHTML = kpis.map(k => `
+    <div class="kpi ${k.cor}">
+      <div class="kpi-valor" style="${k.cor==='' ? 'color:var(--azul)' : ''}">${k.val}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Ponto de equilíbrio
+  const pePct = d.receitaBruta > 0 ? Math.min((d.pe / d.receitaBruta) * 100, 100) : 0;
+  const peCor = pePct < 60 ? 'verde' : pePct < 90 ? 'laranja' : 'vermelho';
+  el('pe-corpo').innerHTML = `
+    <p style="font-size:13.5px;margin-bottom:16px;">A clínica precisa faturar pelo menos <strong>${fmt(d.pe)}</strong> por mês para cobrir todas as despesas fixas e não ter prejuízo operacional.</p>
+    <div style="margin-bottom:8px;display:flex;justify-content:space-between;font-size:13px;">
+      <span>Faturamento atual: <strong>${fmt(d.receitaBruta)}</strong></span>
+      <span>Meta mínima: <strong>${fmt(d.pe)}</strong></span>
+    </div>
+    <div class="barra-wrap" style="height:14px;">
+      <div class="barra barra-${peCor}" style="width:${Math.min(pePct,100)}%"></div>
+    </div>
+    <p style="font-size:12px;color:#888;margin-top:6px;">Cobertura do ponto de equilíbrio: ${pePct.toFixed(0)}%</p>
+    ${d.receitaBruta >= d.pe
+      ? `<div class="alerta alerta-verde" style="margin-top:12px;">A clínica ultrapassou o ponto de equilíbrio em ${fmt(d.receitaBruta - d.pe)}. Faturamento seguro este mês.</div>`
+      : `<div class="alerta alerta-vermelho" style="margin-top:12px;">Falta ${fmt(d.pe - d.receitaBruta)} para atingir o ponto de equilíbrio este mês.</div>`}`;
+
+  // Mix
+  el('mix-corpo').innerHTML = `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;">
+        <span><strong>Particular</strong></span><span style="color:var(--verde);font-weight:700;">${d.pctPart.toFixed(1)}% — ${fmt(d.receitaPart)}</span>
+      </div>
+      <div class="barra-wrap" style="height:14px;"><div class="barra barra-verde" style="width:${d.pctPart}%"></div></div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;">
+        <span><strong>Planos Odontológicos</strong></span><span style="color:var(--azul-claro);font-weight:700;">${d.pctPlanos.toFixed(1)}% — ${fmt(d.receitaPlanos)}</span>
+      </div>
+      <div class="barra-wrap" style="height:14px;"><div class="barra" style="width:${d.pctPlanos}%;background:var(--azul-claro)"></div></div>
+    </div>
+    ${d.pctPlanos > 60
+      ? '<div class="alerta alerta-laranja">Dependência alta de planos. Avaliar estratégia para aumentar atendimentos particulares.</div>'
+      : '<div class="alerta alerta-verde">Bom equilíbrio entre particular e planos. Mix saudável de receitas.</div>'}`;
+
+  // Desempenho
+  const checks = [
+    { ok: d.receitaBruta > d.pe,       msg: 'Faturamento acima do ponto de equilíbrio' },
+    { ok: d.margemPct >= 70,            msg: 'Margem de contribuição acima de 70%' },
+    { ok: d.resultFinal > 0,            msg: 'Lucro líquido positivo no mês' },
+    { ok: d.pctPart >= 60,              msg: 'Predominância de atendimento particular' },
+    { ok: d.saldoFinal > d.despFixas,   msg: 'Saldo final cobre despesas fixas do próximo mês' },
+    { ok: d.custosVar / d.receitaBruta < 0.25, msg: 'Custos variáveis abaixo de 25% da receita' },
+  ];
+  el('desempenho-corpo').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">`
+    + checks.map(c => `<div style="display:flex;align-items:center;gap:10px;background:${c.ok ? '#edfaf5' : '#fff5f5'};border-radius:8px;padding:12px 14px;font-size:13px;">
+        <span style="font-size:18px;color:${c.ok ? 'var(--verde)' : 'var(--vermelho)'};">${c.ok ? '✓' : '✗'}</span>
+        <span style="color:${c.ok ? 'var(--verde)' : 'var(--vermelho)'};font-weight:600;">${c.msg}</span>
+      </div>`).join('')
+    + `</div>`;
+}
+
+// ══════════════════════════════════════════════
+// RECEBÍVEIS
+// ══════════════════════════════════════════════
+
+function renderRecebiveis() {
+  const tbody = el('tbody-recebiveis');
+  tbody.innerHTML = recebiveis.map((r, i) => {
+    const aberto = r.total - r.pago;
+    const corAberto = aberto <= 0 ? 'td-verde' : r.status === 'Atrasado' ? 'td-vermelho' : 'td-laranja';
+    const badge = r.status === 'Quitado'  ? 'badge-verde'
+                : r.status === 'Atrasado' ? 'badge-vermelho'
+                : 'badge-laranja';
+    return `<tr>
+      <td>${r.paciente}</td>
+      <td>${r.tratamento}</td>
+      <td>R$ ${r.total.toLocaleString('pt-BR', {minimumFractionDigits:2})}</td>
+      <td>R$ ${r.pago.toLocaleString('pt-BR', {minimumFractionDigits:2})}</td>
+      <td class="${corAberto}"><strong>R$ ${aberto.toLocaleString('pt-BR', {minimumFractionDigits:2})}</strong></td>
+      <td>${r.venc}</td>
+      <td><span class="badge ${badge}">${r.status}</span></td>
+    </tr>`;
+  }).join('');
+
+  const tGeral  = recebiveis.reduce((a,r) => a + r.total, 0);
+  const tPago   = recebiveis.reduce((a,r) => a + r.pago, 0);
+  const tAberto = tGeral - tPago;
+
+  el('rec-total-geral').textContent = fmt(tGeral);
+  el('rec-total-pago').textContent  = fmt(tPago);
+  el('rec-total-aberto').textContent= fmt(tAberto);
+
+  const atrasados = recebiveis.filter(r => r.status === 'Atrasado');
+  const alertas   = el('recebiveis-alertas');
+  if (atrasados.length > 0) {
+    const totalAtr = atrasados.reduce((a,r) => a + (r.total - r.pago), 0);
+    alertas.innerHTML = `<div class="alerta alerta-vermelho"><strong>Ação necessária — ${atrasados.length} paciente(s) em atraso</strong>
+      Total em atraso: ${fmt(totalAtr)}. Iniciar processo de cobrança educada imediatamente.
+      ${atrasados.map(r => `<br/>• ${r.paciente} — ${fmt(r.total - r.pago)} (venc. ${r.venc})`).join('')}</div>`;
+  } else {
+    alertas.innerHTML = `<div class="alerta alerta-verde">Nenhum paciente em atraso este mês. Controle de recebíveis em dia.</div>`;
+  }
+}
+
+function adicionarRecebivel() {
+  abrirModal('Novo Paciente — Contas a Receber',
+    `<div class="campo"><label>Nome do paciente</label><input id="m-pac" placeholder="Ex: Maria Silva"/></div>
+     <div class="campo"><label>Tratamento</label><input id="m-trat" placeholder="Ex: Clareamento + Restauração"/></div>
+     <div class="grid-2">
+       <div class="campo"><label>Valor Total (R$)</label><input type="number" id="m-total" min="0" value="0"/></div>
+       <div class="campo"><label>Valor Já Pago (R$)</label><input type="number" id="m-pago"  min="0" value="0"/></div>
+     </div>
+     <div class="campo"><label>Próximo vencimento (dd/mm)</label><input id="m-venc" placeholder="Ex: 25/07"/></div>`,
+    () => {
+      const pac = el('m-pac').value.trim();
+      if (!pac) return;
+      const total  = parseFloat(el('m-total').value) || 0;
+      const pago   = parseFloat(el('m-pago').value)  || 0;
+      recebiveis.push({ paciente: pac, tratamento: el('m-trat').value || '—', total, pago,
+        venc: el('m-venc').value || '—', status: (total - pago) <= 0 ? 'Quitado' : 'Em dia' });
+      atualizarTudo();
+    }, '+ Adicionar');
+}
+
+// ══════════════════════════════════════════════
+// PAGAMENTOS
+// ══════════════════════════════════════════════
+
+function renderPagamentos() {
+  const mes = el('mes-ref').value;
+  const tbody = el('tbody-pagamentos');
+  tbody.innerHTML = pagamentos.map((p, i) => {
+    const badge = p.pago ? 'badge-verde' : 'badge-laranja';
+    const status = p.pago ? 'Pago' : 'Pendente';
+    return `<tr>
+      <td>${p.venc}</td>
+      <td>${p.desc}</td>
+      <td><strong>R$ ${p.valor.toLocaleString('pt-BR', {minimumFractionDigits:2})}</strong></td>
+      <td>${p.forma}</td>
+      <td><span class="badge ${badge}">${status}</span></td>
+      <td>
+        <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="togglePago(${i})">
+          ${p.pago ? 'Desfazer' : 'Marcar pago'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const total = pagamentos.reduce((a,p) => a + p.valor, 0);
+  const pendente = pagamentos.filter(p => !p.pago).reduce((a,p) => a + p.valor, 0);
+  el('pag-total').textContent = fmt(total);
+
+  const alertas = el('pagamentos-alertas');
+  if (pendente > 0) {
+    alertas.innerHTML = `<div class="alerta alerta-laranja"><strong>Contas pendentes: ${fmt(pendente)}</strong> ainda precisam ser pagas este mês.</div>`;
+  } else {
+    alertas.innerHTML = `<div class="alerta alerta-verde">Todas as contas do mês foram pagas. Calendário financeiro em dia.</div>`;
+  }
+}
+
+function togglePago(i) {
+  pagamentos[i].pago = !pagamentos[i].pago;
+  atualizarTudo();
+}
+
+function adicionarPagamento() {
+  abrirModal('Nova Conta a Pagar',
+    `<div class="campo"><label>Descrição</label><input id="mp-desc" placeholder="Ex: Laboratório Rio Dental"/></div>
+     <div class="campo"><label>Valor (R$)</label><input type="number" id="mp-valor" min="0" value="0"/></div>
+     <div class="campo"><label>Vencimento (dd/mm)</label><input id="mp-venc" placeholder="Ex: 20/07"/></div>
+     <div class="campo"><label>Forma de Pagamento</label>
+       <select id="mp-forma">
+         <option>Pix</option><option>Boleto</option><option>Débito automático</option>
+         <option>Transferência</option><option>Dinheiro</option>
+       </select>
+     </div>`,
+    () => {
+      const desc = el('mp-desc').value.trim();
+      if (!desc) return;
+      pagamentos.push({ venc: el('mp-venc').value || '—', desc,
+        valor: parseFloat(el('mp-valor').value) || 0, forma: el('mp-forma').value, pago: false });
+      atualizarTudo();
+    }, '+ Adicionar');
+}
+
+// ══════════════════════════════════════════════
+// FLUXO DE CAIXA
+// ══════════════════════════════════════════════
+
+function renderFluxo(d) {
+  const tbody = el('tbody-fluxo');
+  let saldo = d.saldoInicial;
+  let totalEnt = 0, totalSai = 0;
+
+  const rows = fluxo.map((f, i) => {
+    totalEnt += f.entrada;
+    totalSai += f.saida;
+    saldo += f.entrada - f.saida;
+    const corSaldo = saldo >= 0 ? 'var(--verde)' : 'var(--vermelho)';
+    return `<tr>
+      <td>${f.data}</td>
+      <td>${f.desc}</td>
+      <td style="color:var(--verde);font-weight:${f.entrada>0?'700':'400'}">${f.entrada > 0 ? fmt(f.entrada) : '—'}</td>
+      <td style="color:var(--vermelho);font-weight:${f.saida>0?'700':'400'}">${f.saida > 0 ? fmt(f.saida) : '—'}</td>
+      <td style="color:${corSaldo};font-weight:700;">${fmt(saldo)}</td>
+      <td>
+        <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="removerLancamento(${i})">✕</button>
+      </td>
+    </tr>`;
+  });
+
+  // Linha de saldo inicial
+  const linhaInicial = `<tr style="background:#f0f7ff;">
+    <td>—</td>
+    <td><strong>Saldo inicial do mês</strong></td>
+    <td style="color:var(--verde);font-weight:700;">${fmt(d.saldoInicial)}</td>
+    <td>—</td>
+    <td style="color:var(--azul);font-weight:700;">${fmt(d.saldoInicial)}</td>
+    <td></td>
+  </tr>`;
+
+  tbody.innerHTML = linhaInicial + rows.join('');
+
+  el('fluxo-total-entrada').textContent = fmt(totalEnt);
+  el('fluxo-total-saida').textContent   = fmt(totalSai);
+  el('fluxo-saldo-final').textContent   = fmt(d.saldoInicial + totalEnt - totalSai);
+  el('fluxo-saldo-final').style.color   = (d.saldoInicial + totalEnt - totalSai) >= 0 ? 'var(--verde)' : 'var(--vermelho)';
+}
+
+function removerLancamento(i) {
+  if (confirm('Remover este lançamento?')) {
+    fluxo.splice(i, 1);
+    atualizarTudo();
+  }
+}
+
+function adicionarLancamento() {
+  const hoje = hojeStr();
+  abrirModal('Novo Lançamento — Fluxo de Caixa',
+    `<div class="grid-2">
+       <div class="campo"><label>Data (dd/mm)</label><input id="ml-data" value="${hoje}"/></div>
+       <div class="campo"><label>Tipo</label>
+         <select id="ml-tipo" onchange="
+           el('ml-ent').style.display=this.value==='entrada'?'block':'none';
+           el('ml-sai').style.display=this.value==='saida'  ?'block':'none';">
+           <option value="entrada">Entrada</option>
+           <option value="saida">Saída</option>
+         </select>
+       </div>
+     </div>
+     <div class="campo"><label>Descrição</label><input id="ml-desc" placeholder="Ex: Consultas do dia"/></div>
+     <div class="campo" id="ml-ent"><label>Valor de Entrada (R$)</label><input type="number" id="ml-val-e" min="0" value="0"/></div>
+     <div class="campo" id="ml-sai" style="display:none;"><label>Valor de Saída (R$)</label><input type="number" id="ml-val-s" min="0" value="0"/></div>`,
+    () => {
+      const desc = el('ml-desc').value.trim();
+      if (!desc) return;
+      const tipo    = el('ml-tipo').value;
+      const entrada = tipo === 'entrada' ? (parseFloat(el('ml-val-e').value) || 0) : 0;
+      const saida   = tipo === 'saida'   ? (parseFloat(el('ml-val-s').value) || 0) : 0;
+      fluxo.push({ data: el('ml-data').value || hoje, desc, entrada, saida });
+      atualizarTudo();
+    }, '+ Adicionar');
+}
+
+// ══════════════════════════════════════════════
+// RELATÓRIO MENSAL
+// ══════════════════════════════════════════════
+
+function renderRelatorio() {
+  const d   = calcular();
+  const mes = el('mes-ref').value;
+  const ano = '2026';
+  const dataGeracao = new Date().toLocaleDateString('pt-BR');
+
+  // ── DRE linhas helper
+  function rl(tipo, desc, valor, indent) {
+    const cls = indent ? 'rel-dre-linha indent' : `rel-dre-linha ${tipo}`;
+    const sinal = tipo==='saida' ? '− ' : tipo==='entrada' ? '+ ' : '';
+    return `<div class="${cls}"><span>${desc}</span><span class="dval">${sinal}${fmt(valor)}</span></div>`;
+  }
+
+  // ── KPIs principais
+  const kpisHtml = [
+    { l:'Receita Bruta',         v: fmt(d.receitaBruta), c:'verde' },
+    { l:'Despesas Totais',       v: fmt(d.totalDesp),    c:'vermelho' },
+    { l:'Resultado Final',       v: fmt(d.resultFinal),  c: d.resultFinal>=0?'verde':'vermelho' },
+    { l:'Saldo Final de Caixa',  v: fmt(d.saldoFinal),   c: d.saldoFinal>=0?'verde':'vermelho' },
+    { l:'Ticket Médio',          v: fmt(d.ticketMedio),  c:'' },
+    { l:'Margem de Contribuição',v: d.margemPct.toFixed(1)+'%', c: d.margemPct>=70?'verde':d.margemPct>=55?'laranja':'vermelho' },
+    { l:'Ponto de Equilíbrio',   v: fmt(d.pe),           c:'laranja' },
+    { l:'Atendimentos Partic.',  v: d.qtdPart+'  consultas', c:'' },
+  ].map(k => `<div class="rel-kpi ${k.c}"><div class="rel-kpi-val">${k.v}</div><div class="rel-kpi-label">${k.l}</div></div>`).join('');
+
+  // ── DRE
+  let dreHtml = '';
+  dreHtml += rl('entrada','(+) Receita Bruta', d.receitaBruta);
+  dreHtml += rl('','Consultas Particulares ('+d.qtdPart+' × '+fmt(d.ticketMedio)+')', d.receitaPart, true);
+  dreHtml += rl('','Repasse de Planos Odontológicos', d.receitaPlanos, true);
+  if(d.outrasRec>0) dreHtml += rl('','Outras Receitas', d.outrasRec, true);
+  dreHtml += rl('saida','(−) Impostos — Simples Nacional ('+val('aliquota')+'%)', d.impostos);
+  dreHtml += '<div class="rel-sep"></div>';
+  dreHtml += rl('subtotal','(=) Receita Líquida', d.receitaLiq);
+  dreHtml += '<div class="rel-sep"></div>';
+  dreHtml += rl('saida','(−) Custos Variáveis', d.custosVar);
+  dreHtml += rl('','Materiais Odontológicos', d.materiais, true);
+  dreHtml += rl('','Laboratório de Prótese', d.lab, true);
+  if(d.outrosVar>0) dreHtml += rl('','Outros Variáveis', d.outrosVar, true);
+  dreHtml += '<div class="rel-sep"></div>';
+  dreHtml += rl('subtotal','(=) Margem de Contribuição ('+d.margemPct.toFixed(1)+'%)', d.margem);
+  dreHtml += '<div class="rel-sep"></div>';
+  dreHtml += rl('saida','(−) Despesas Fixas', d.despFixas);
+  dreHtml += rl('','Arrendamento', d.arrend, true);
+  dreHtml += rl('','Salário da Atendente', d.salario, true);
+  dreHtml += rl('','Energia Elétrica', d.energia, true);
+  dreHtml += rl('','Internet + Telefone', d.internet, true);
+  if(d.outrasFixas>0) dreHtml += rl('','Outras Fixas', d.outrasFixas, true);
+  dreHtml += '<div class="rel-sep"></div>';
+  dreHtml += rl('subtotal','(=) Resultado Operacional', d.resultOp);
+  dreHtml += '<div class="rel-sep"></div>';
+  dreHtml += rl('saida','(−) Pró-labore Dra. Bruna', d.prolabore);
+  const clsTotal = d.resultFinal>=0 ? 'total' : 'total neg';
+  dreHtml += `<div class="rel-dre-linha ${clsTotal}">
+    <span>(=) RESULTADO FINAL — ${mes} ${ano}</span>
+    <span class="dval">${fmt(d.resultFinal)}</span>
+  </div>`;
+
+  // ── Recebíveis
+  const totalRecGeral  = recebiveis.reduce((a,r)=>a+r.total,0);
+  const totalRecPago   = recebiveis.reduce((a,r)=>a+r.pago,0);
+  const totalRecAberto = totalRecGeral - totalRecPago;
+  const recHtml = recebiveis.map(r => {
+    const aberto = r.total - r.pago;
+    const corStatus = r.status==='Quitado' ? 'var(--verde)' : r.status==='Atrasado' ? 'var(--vermelho)' : 'var(--laranja)';
+    return `<tr>
+      <td>${r.paciente}</td>
+      <td>${r.tratamento}</td>
+      <td>R$ ${r.total.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+      <td>R$ ${r.pago.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+      <td><strong>R$ ${aberto.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></td>
+      <td>${r.venc}</td>
+      <td style="font-weight:700;color:${corStatus}">${r.status}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Pagamentos
+  const totalPag     = pagamentos.reduce((a,p)=>a+p.valor,0);
+  const totalPendente= pagamentos.filter(p=>!p.pago).reduce((a,p)=>a+p.valor,0);
+  const pagHtml = pagamentos.map(p => {
+    const corSt = p.pago ? 'var(--verde)' : 'var(--laranja)';
+    return `<tr>
+      <td>${p.venc}</td>
+      <td>${p.desc}</td>
+      <td><strong>R$ ${p.valor.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></td>
+      <td>${p.forma}</td>
+      <td style="font-weight:700;color:${corSt}">${p.pago?'Pago':'Pendente'}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Fluxo de caixa
+  let saldo = d.saldoInicial;
+  let totEnt=0, totSai=0;
+  const fluxoHtml = fluxo.map(f => {
+    totEnt += f.entrada; totSai += f.saida;
+    saldo  += f.entrada - f.saida;
+    const corS = saldo>=0 ? 'var(--verde)' : 'var(--vermelho)';
+    return `<tr>
+      <td>${f.data}</td>
+      <td>${f.desc}</td>
+      <td style="color:var(--verde);font-weight:${f.entrada>0?'700':'400'}">${f.entrada>0?fmt(f.entrada):'—'}</td>
+      <td style="color:var(--vermelho);font-weight:${f.saida>0?'700':'400'}">${f.saida>0?fmt(f.saida):'—'}</td>
+      <td style="color:${corS};font-weight:700;">${fmt(saldo)}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Análise / Insights
+  const insights = [];
+  if(d.margemPct>=70) insights.push({c:'verde', t:'Custos variáveis bem controlados', m:`Margem de contribuição de ${d.margemPct.toFixed(1)}% — excelente. A clínica mantém boa eficiência operacional.`});
+  else if(d.margemPct>=55) insights.push({c:'laranja', t:'Margem de contribuição moderada', m:`Margem em ${d.margemPct.toFixed(1)}%. Monitorar gastos com laboratório e materiais para ampliar rentabilidade.`});
+  else insights.push({c:'vermelho', t:'Margem de contribuição baixa', m:`Margem de ${d.margemPct.toFixed(1)}% — custos variáveis estão consumindo receita em excesso. Revisar fornecedores.`});
+
+  if(d.receitaBruta>=d.pe) insights.push({c:'verde', t:'Ponto de equilíbrio atingido', m:`A clínica faturou ${fmt(d.receitaBruta)} contra um PE de ${fmt(d.pe)} — margem de segurança de ${fmt(d.receitaBruta-d.pe)}.`});
+  else insights.push({c:'vermelho', t:'Abaixo do ponto de equilíbrio', m:`Faltaram ${fmt(d.pe-d.receitaBruta)} para cobrir todas as despesas fixas. Aumentar faturamento é prioridade.`});
+
+  if(d.pctPlanos>60) insights.push({c:'laranja', t:'Alta dependência de planos odontológicos', m:`${d.pctPlanos.toFixed(0)}% da receita vem de planos. Planos geralmente remuneram menos que particular. Avaliar estratégia de captação de pacientes particulares.`});
+  else insights.push({c:'verde', t:'Boa diversificação de receita', m:`Mix saudável: ${d.pctPart.toFixed(0)}% particular e ${d.pctPlanos.toFixed(0)}% planos. Menos exposição a oscilações de repasse.`});
+
+  if(d.resultFinal>0) insights.push({c:'verde', t:'Clínica rentável no mês', m:`Lucro líquido de ${fmt(d.resultFinal)} após pró-labore. Recomenda-se destinar ${fmt(d.resultFinal*0.3)} (30%) para reserva de emergência.`});
+  else insights.push({c:'vermelho', t:`Déficit de ${fmt(Math.abs(d.resultFinal))}`, m:`As despesas superaram a receita após o pró-labore. Necessário rever custos ou aumentar faturamento no próximo mês.`});
+
+  if(totalRecAberto>0) insights.push({c:'laranja', t:'Valores a receber em aberto', m:`Há ${fmt(totalRecAberto)} em aberto de pacientes particulares. Acionar processo de cobrança educada para os casos em atraso.`});
+
+  // ── Checklist desempenho
+  const checks = [
+    { ok: d.receitaBruta>d.pe,              msg:'Faturamento acima do PE' },
+    { ok: d.margemPct>=70,                  msg:'Margem de contribuição ≥ 70%' },
+    { ok: d.resultFinal>0,                  msg:'Lucro líquido positivo' },
+    { ok: d.pctPart>=60,                    msg:'Predominância de particular' },
+    { ok: d.saldoFinal>d.despFixas,         msg:'Saldo cobre próximo mês' },
+    { ok: d.custosVar/d.receitaBruta<0.25,  msg:'Custos variáveis < 25%' },
+  ];
+  const checkHtml = checks.map(c => `
+    <div class="rel-check" style="background:${c.ok?'#edfaf5':'#fff5f5'};">
+      <span style="font-size:16px;color:${c.ok?'var(--verde)':'var(--vermelho)'};">${c.ok?'✓':'✗'}</span>
+      <span style="color:${c.ok?'var(--verde)':'var(--vermelho)'};font-weight:600;">${c.msg}</span>
+    </div>`).join('');
+
+  // ── HTML FINAL
+  el('rel-corpo').innerHTML = `
+
+    <!-- CAPA -->
+    <div class="rel-capa">
+      <div>
+        <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">Relatório Mensal de BPO Financeiro</div>
+        <h2>Clínica Odontológica Dra. Bruna</h2>
+        <p>Nova Iguaçu — RJ &nbsp;|&nbsp; CNPJ: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp;&nbsp; - &nbsp;&nbsp;</p>
+        <p style="margin-top:8px;">Gerado em: ${dataGeracao} &nbsp;|&nbsp; Responsável BPO: ____________________________</p>
+      </div>
+      <div class="rel-mes">
+        <div class="rel-mes-val">${mes}</div>
+        <div style="font-size:16px;font-weight:700;">${ano}</div>
+        <div class="rel-mes-sub">Competência</div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="rel-secao-titulo">&#9679; Indicadores-chave do Mês</div>
+    <div class="rel-kpi-grid">${kpisHtml}</div>
+
+    <!-- CHECKLIST -->
+    <div class="rel-secao-titulo" style="margin-top:20px;">&#9632; Checklist de Desempenho</div>
+    <div class="rel-checks">${checkHtml}</div>
+
+    <!-- DRE -->
+    <div class="rel-secao-titulo">&#9632; DRE Gerencial — ${mes} ${ano}</div>
+    <div style="background:#fff;border:1px solid var(--borda);border-radius:10px;padding:16px 20px;">
+      ${dreHtml}
+    </div>
+
+    <!-- CONTAS A RECEBER -->
+    <div class="rel-secao-titulo">&#9632; Contas a Receber — Pacientes Particulares</div>
+    <div style="overflow-x:auto;">
+      <table class="rel-tabela">
+        <thead>
+          <tr style="background:var(--roxo);">
+            <th>Paciente</th><th>Tratamento</th><th>Valor Total</th><th>Valor Pago</th><th>Em Aberto</th><th>Vencimento</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${recHtml}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">TOTAL GERAL</td>
+            <td>${fmt(totalRecGeral)}</td>
+            <td>${fmt(totalRecPago)}</td>
+            <td>${fmt(totalRecAberto)}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- CONTAS A PAGAR -->
+    <div class="rel-secao-titulo">&#9632; Contas a Pagar — ${mes} ${ano}</div>
+    <div style="overflow-x:auto;">
+      <table class="rel-tabela">
+        <thead>
+          <tr style="background:var(--verde);">
+            <th>Vencimento</th><th>Descrição</th><th>Valor</th><th>Forma</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${pagHtml}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">TOTAL DE OBRIGAÇÕES</td>
+            <td>${fmt(totalPag)}</td>
+            <td colspan="2">Pendente: ${fmt(totalPendente)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- FLUXO DE CAIXA -->
+    <div class="rel-secao-titulo">&#9632; Fluxo de Caixa — ${mes} ${ano}</div>
+    <div style="overflow-x:auto;">
+      <table class="rel-tabela">
+        <thead>
+          <tr>
+            <th>Data</th><th>Descrição</th><th>Entrada</th><th>Saída</th><th>Saldo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#e8f2fa;">
+            <td>—</td>
+            <td><strong>Saldo inicial do mês</strong></td>
+            <td style="color:var(--verde);font-weight:700;">${fmt(d.saldoInicial)}</td>
+            <td>—</td>
+            <td style="color:var(--azul);font-weight:700;">${fmt(d.saldoInicial)}</td>
+          </tr>
+          ${fluxoHtml}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">TOTAIS DO MÊS</td>
+            <td>${fmt(totEnt)}</td>
+            <td>${fmt(totSai)}</td>
+            <td style="color:${(d.saldoInicial+totEnt-totSai)>=0?'var(--verde)':'var(--vermelho)'};">${fmt(d.saldoInicial+totEnt-totSai)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- ANÁLISE BPO -->
+    <div class="rel-secao-titulo">&#9632; Análise e Recomendações do BPO</div>
+    <div class="rel-insights">
+      ${insights.map(i=>`<div class="rel-insight ${i.c}"><strong>${i.t}:</strong> ${i.m}</div>`).join('')}
+    </div>
+
+    <!-- ASSINATURA -->
+    <div class="rel-assinatura">
+      <div class="rel-ass-bloco">
+        <div class="rel-ass-linha"></div>
+        <div class="rel-ass-nome">Dra. Bruna</div>
+        <div class="rel-ass-cargo">Responsável pela Clínica &nbsp;|&nbsp; CRO: ___________</div>
+      </div>
+      <div class="rel-ass-bloco">
+        <div class="rel-ass-linha"></div>
+        <div class="rel-ass-nome">Responsável BPO Financeiro</div>
+        <div class="rel-ass-cargo">Data: ${dataGeracao}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// MODAL SYSTEM
+// ══════════════════════════════════════════════
+
+function abrirModal(titulo, corpoHtml, fnConfirmar, labelBtn) {
+  el('modal-titulo').innerHTML = titulo;
+  el('modal-corpo').innerHTML  = corpoHtml;
+  el('modal-confirmar').textContent = labelBtn || 'Confirmar';
+  el('modal-confirmar').onclick = () => { fnConfirmar(); fecharModal(); };
+  el('modal-overlay').style.display = 'flex';
+  setTimeout(() => { const f = el('modal-corpo').querySelector('input,select'); if (f) f.focus(); }, 120);
+}
+
+function fecharModal() {
+  el('modal-overlay').style.display = 'none';
+}
+
+// ── Fechar com ESC
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+// ══════════════════════════════════════════════
+// AUTO-SAVE / CARREGAR SESSÃO
+// ══════════════════════════════════════════════
+
+function autoSalvarSessao() {
+  const inputs = {};
+  INPUT_IDS.forEach(id => { inputs[id] = val(id); });
+  try {
+    localStorage.setItem('bpo_sessao', JSON.stringify({
+      mes: el('mes-ref').value, inputs,
+      recebiveis, pagamentos, fluxo,
+      updatedAt: new Date().toISOString()
+    }));
+  } catch(e) {}
+}
+
+function carregarSessao() {
+  try {
+    const sess = JSON.parse(localStorage.getItem('bpo_sessao') || 'null');
+    if (!sess) return;
+    if (el('mes-ref') && sess.mes) el('mes-ref').value = sess.mes;
+    INPUT_IDS.forEach(id => { if (el(id) && sess.inputs && sess.inputs[id] !== undefined) el(id).value = sess.inputs[id]; });
+    if (sess.recebiveis && sess.recebiveis.length) recebiveis = sess.recebiveis;
+    if (sess.pagamentos && sess.pagamentos.length) pagamentos = sess.pagamentos;
+    if (sess.fluxo      && sess.fluxo.length)      fluxo      = sess.fluxo;
+  } catch(e) {}
+}
+
+function hojeStr() {
+  const h = new Date();
+  return String(h.getDate()).padStart(2,'0') + '/' + String(h.getMonth()+1).padStart(2,'0');
+}
+
+// PERSISTÊNCIA — SAVE / LOAD (localStorage)
+// ══════════════════════════════════════════════
+
+const INPUT_IDS = [
+  'qtd-particular','ticket-particular','receita-planos','outras-receitas',
+  'arrendamento','salario-atendente','energia','internet','outras-fixas',
+  'prolabore','aliquota','saldo-inicial'
+];
+const ORDEM_MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                     'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function chaveMs(mes) { return 'bpo_dados_' + mes + '_2026'; }
+
+function salvarMesAtual(silencioso) {
+  const mes = el('mes-ref').value;
+  const d   = calcular();
+  const inputs = {};
+  INPUT_IDS.forEach(id => { inputs[id] = val(id); });
+
+  const dados = {
+    mes, ano: '2026', inputs,
+    recebiveis: JSON.parse(JSON.stringify(recebiveis)),
+    pagamentos: JSON.parse(JSON.stringify(pagamentos)),
+    fluxo:      JSON.parse(JSON.stringify(fluxo)),
+    resumo: {
+      receitaBruta: d.receitaBruta,
+      resultFinal:  d.resultFinal,
+      margemPct:    d.margemPct,
+      ticketMedio:  d.ticketMedio,
+      qtdAtend:     d.qtdPart,
+      saldoFinal:   d.saldoFinal,
+      totalDesp:    d.totalDesp,
+    },
+    savedAt: new Date().toLocaleDateString('pt-BR')
+  };
+
+  localStorage.setItem(chaveMs(mes), JSON.stringify(dados));
+
+  const lista = JSON.parse(localStorage.getItem('bpo_meses_lista') || '[]');
+  if (!lista.includes(mes)) { lista.push(mes); localStorage.setItem('bpo_meses_lista', JSON.stringify(lista)); }
+
+  if (!silencioso) {
+    const btn = document.querySelector('.btn-salvar');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '&#10003; Salvo!';
+    btn.style.background = 'rgba(30,138,94,.6)';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 1800);
+  }
+}
+
+function carregarMes(mes) {
+  const dados = JSON.parse(localStorage.getItem(chaveMs(mes)) || 'null');
+  if (!dados) return false;
+  INPUT_IDS.forEach(id => { if (el(id) && dados.inputs[id] !== undefined) el(id).value = dados.inputs[id]; });
+  recebiveis = dados.recebiveis || [];
+  pagamentos = dados.pagamentos || [];
+  fluxo      = dados.fluxo      || [];
+  atualizarTudo();
+  return true;
+}
+
+function getMesesSalvos() {
+  const lista = JSON.parse(localStorage.getItem('bpo_meses_lista') || '[]');
+  return lista.sort((a,b) => ORDEM_MESES.indexOf(a) - ORDEM_MESES.indexOf(b));
+}
+
+function getMesDados(mes) {
+  return JSON.parse(localStorage.getItem(chaveMs(mes)) || 'null');
+}
+
+function excluirMes(mes) {
+  if (!confirm('Excluir os dados de ' + mes + ' 2026?')) return;
+  localStorage.removeItem(chaveMs(mes));
+  const lista = JSON.parse(localStorage.getItem('bpo_meses_lista') || '[]');
+  localStorage.setItem('bpo_meses_lista', JSON.stringify(lista.filter(m => m !== mes)));
+  renderHistorico();
+}
+
+function confirmarCarregarMes(mes) {
+  if (confirm('Carregar os dados de ' + mes + ' 2026?\nOs dados atuais não salvos serão substituídos.')) {
+    el('mes-ref').value = mes;
+    carregarMes(mes);
+  }
+}
+
+function trocarMesSelect() {
+  const mes = el('mes-ref').value;
+  if (localStorage.getItem(chaveMs(mes))) {
+    if (confirm('Existe registro salvo para ' + mes + ' 2026.\nDeseja carregar os dados salvos?')) {
+      carregarMes(mes);
+      return;
+    }
+  }
+  atualizarTudo();
+}
+
+// ══════════════════════════════════════════════
+// METAS
+// ══════════════════════════════════════════════
+
+function carregarMetasSalvas() {
+  const m = JSON.parse(localStorage.getItem('bpo_metas') || 'null');
+  if (!m) return;
+  if (el('meta-receita'))      el('meta-receita').value      = m.receitaBruta  || 10000;
+  if (el('meta-atendimentos')) el('meta-atendimentos').value = m.qtdAtend      || 65;
+  if (el('meta-ticket'))       el('meta-ticket').value       = m.ticketMedio   || 150;
+  if (el('meta-margem'))       el('meta-margem').value       = m.margemPct     || 70;
+  if (el('meta-resultado'))    el('meta-resultado').value    = m.resultFinal   || 2000;
+}
+
+function salvarMetas() {
+  localStorage.setItem('bpo_metas', JSON.stringify({
+    receitaBruta: val('meta-receita'),
+    qtdAtend:     val('meta-atendimentos'),
+    ticketMedio:  val('meta-ticket'),
+    margemPct:    val('meta-margem'),
+    resultFinal:  val('meta-resultado'),
+  }));
+}
+
+function renderMetas() {
+  const d   = calcular();
+  const mes = el('mes-ref').value;
+
+  if (el('metas-mes-titulo')) el('metas-mes-titulo').textContent = mes + ' 2026';
+
+  const mReceita = val('meta-receita');
+  const mAtend   = val('meta-atendimentos');
+  const mTicket  = val('meta-ticket');
+  const mMargem  = val('meta-margem');
+  const mResult  = val('meta-resultado');
+
+  const indicadores = [
+    { label:'Receita Bruta',           meta:mReceita, real:d.receitaBruta, fmt:fmt },
+    { label:'Atendimentos Particulares', meta:mAtend, real:d.qtdPart,      fmt:v=>Math.round(v)+' consultas' },
+    { label:'Ticket Médio',             meta:mTicket, real:d.ticketMedio,  fmt:fmt },
+    { label:'Margem de Contribuição',  meta:mMargem,  real:d.margemPct,    fmt:v=>v.toFixed(1)+'%' },
+    { label:'Resultado Final',         meta:mResult,  real:d.resultFinal,  fmt:fmt },
+  ];
+
+  function corPct(pct) {
+    if (pct >= 100) return { bg:'#edfaf5', c:'var(--verde)' };
+    if (pct >= 80)  return { bg:'#fff8ec', c:'var(--laranja)' };
+    return                  { bg:'#fff5f5', c:'var(--vermelho)' };
+  }
+  function icone(pct) { return pct >= 100 ? '&#10003;' : pct >= 80 ? '&#9888;' : '&#10005;'; }
+
+  const vsHtml = indicadores.map(ind => {
+    const pct    = ind.meta > 0 ? (ind.real / ind.meta) * 100 : 0;
+    const pctStr = ind.meta > 0 ? pct.toFixed(0) + '%' : '—';
+    const { bg, c } = corPct(pct);
+    const barW   = Math.min(pct, 100).toFixed(0);
+    const dif    = ind.real - ind.meta;
+    const difStr = dif >= 0 ? '+' + ind.fmt(dif) : '−' + ind.fmt(Math.abs(dif));
+    const difCor = dif >= 0 ? 'var(--verde)' : 'var(--vermelho)';
+    return `<div class="meta-linha" style="background:${bg};">
+      <div class="meta-linha-header">
+        <span class="meta-linha-label"><span style="color:${c};">${icone(pct)}</span> ${ind.label}</span>
+        <span class="meta-linha-pct" style="background:${c}22;color:${c};">${pctStr}</span>
+      </div>
+      <div class="meta-linha-vals">
+        <span>Meta<strong>${ind.fmt(ind.meta)}</strong></span>
+        <span>Realizado<strong style="color:${c};">${ind.fmt(ind.real)}</strong></span>
+        <span>Diferença<strong style="color:${difCor};">${difStr}</strong></span>
+      </div>
+      <div class="barra-wrap">
+        <div class="barra" style="width:${barW}%;background:${c};"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (el('metas-vs-corpo')) el('metas-vs-corpo').innerHTML = vsHtml;
+
+  // Painel
+  const atingidas = indicadores.filter(i => i.meta > 0 && i.real >= i.meta).length;
+  const total     = indicadores.length;
+  const pctGeral  = Math.round(atingidas / total * 100);
+  const corGeral  = atingidas === total ? 'var(--verde)' : atingidas >= 3 ? 'var(--laranja)' : 'var(--vermelho)';
+  const msgGeral  = atingidas === total
+    ? 'Todas as metas atingidas! Excelente resultado.'
+    : atingidas >= 3
+      ? 'Bom desempenho, mas ' + (total - atingidas) + ' meta(s) ainda abaixo do esperado.'
+      : 'Desempenho abaixo do planejado. Revisar estratégia com a Dra. Bruna.';
+
+  if (el('metas-painel')) {
+    el('metas-painel').innerHTML = `
+      <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-bottom:20px;">
+        <div style="text-align:center;min-width:100px;">
+          <div style="font-size:52px;font-weight:900;color:${corGeral};line-height:1;">${atingidas}/${total}</div>
+          <div style="font-size:12px;color:#888;font-weight:600;">metas atingidas</div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:13px;margin-bottom:8px;font-weight:600;">Performance geral: ${pctGeral}%</div>
+          <div class="barra-wrap" style="height:18px;margin-bottom:8px;">
+            <div class="barra" style="width:${pctGeral}%;background:${corGeral};"></div>
+          </div>
+          <div style="font-size:13px;color:#555;">${msgGeral}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+        ${indicadores.map(ind => {
+          const ok  = ind.meta > 0 && ind.real >= ind.meta;
+          const pct = ind.meta > 0 ? (ind.real/ind.meta*100).toFixed(0) : '—';
+          return `<div style="text-align:center;background:${ok?'#edfaf5':'#fff5f5'};border-radius:9px;padding:12px 6px;">
+            <div style="font-size:22px;color:${ok?'var(--verde)':'var(--vermelho)'};">${ok?'&#10003;':'&#10005;'}</div>
+            <div style="font-size:13px;font-weight:800;color:${ok?'var(--verde)':'var(--vermelho)'};">${pct}%</div>
+            <div style="font-size:11px;color:#888;margin-top:3px;">${ind.label}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// HISTÓRICO
+// ══════════════════════════════════════════════
+
+function renderHistorico() {
+  const meses = getMesesSalvos();
+  const corpo = el('historico-corpo');
+  const cardEvol = el('card-evolucao');
+
+  if (meses.length === 0) {
+    corpo.innerHTML = `<div class="alerta alerta-laranja"><strong>Nenhum mês salvo ainda.</strong> Clique em "Salvar Mês Atual" para iniciar o histórico.</div>`;
+    if (cardEvol) cardEvol.style.display = 'none';
+    return;
+  }
+
+  const dados = meses.map(m => getMesDados(m)).filter(Boolean);
+
+  const maxReceita = Math.max(...dados.map(d => d.resumo.receitaBruta), 1);
+
+  function trend(atual, ant, inv) {
+    if (ant === undefined || ant === null) return '<span class="trend-neu">—</span>';
+    const diff = atual - ant;
+    if (Math.abs(diff) < 0.01) return '<span class="trend-neu">= igual</span>';
+    const positivo = inv ? diff < 0 : diff > 0;
+    const seta = diff > 0 ? '&#9650;' : '&#9660;';
+    return `<span class="${positivo?'trend-up':'trend-down'}">${seta} ${Math.abs(diff).toFixed(diff%1===0?0:1)}</span>`;
+  }
+
+  const linhas = dados.map((d, i) => {
+    const ant = i > 0 ? dados[i-1].resumo : null;
+    const r   = d.resumo;
+    const barW = (r.receitaBruta / maxReceita * 100).toFixed(0);
+    const corRes = r.resultFinal >= 0 ? 'var(--verde)' : 'var(--vermelho)';
+    const corMgm = r.margemPct >= 70 ? 'var(--verde)' : r.margemPct >= 55 ? 'var(--laranja)' : 'var(--vermelho)';
+    return `<tr onclick="confirmarCarregarMes('${d.mes}')" title="Clique para carregar ${d.mes} 2026">
+      <td><strong>${d.mes}</strong><br/><span style="font-size:11px;color:#aaa;">salvo em ${d.savedAt}</span></td>
+      <td>
+        <div class="hist-mini-bar" style="margin-bottom:4px;">
+          <div class="hist-bar-wrap"><div class="hist-bar" style="width:${barW}%;background:var(--azul-claro);"></div></div>
+          <span style="font-size:12px;font-weight:700;color:var(--azul);white-space:nowrap;">${fmt(r.receitaBruta)}</span>
+        </div>
+        ${trend(r.receitaBruta, ant?.receitaBruta)}
+      </td>
+      <td>
+        <span style="font-weight:700;color:${corRes};">${fmt(r.resultFinal)}</span><br/>
+        ${trend(r.resultFinal, ant?.resultFinal)}
+      </td>
+      <td>
+        <span style="font-weight:700;color:${corMgm};">${r.margemPct.toFixed(1)}%</span><br/>
+        ${trend(r.margemPct, ant?.margemPct)}
+      </td>
+      <td>${fmt(r.ticketMedio)}<br/>${trend(r.ticketMedio, ant?.ticketMedio)}</td>
+      <td>${r.qtdAtend} cons.<br/>${trend(r.qtdAtend, ant?.qtdAtend)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-outline" style="padding:4px 9px;font-size:11px;margin-right:4px;" onclick="event.stopPropagation();confirmarCarregarMes('${d.mes}')">Carregar</button>
+        <button class="btn btn-vermelho" style="padding:4px 9px;font-size:11px;" onclick="event.stopPropagation();excluirMes('${d.mes}')">&#10005;</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  corpo.innerHTML = `
+    <p style="font-size:13px;color:#888;margin-bottom:16px;">${dados.length} mês(es) registrado(s). Clique em uma linha para carregar os dados daquele mês.</p>
+    <div style="overflow-x:auto;">
+      <table class="hist-tabela">
+        <thead><tr>
+          <th>Mês</th><th>Receita Bruta</th><th>Resultado</th><th>Margem</th><th>Ticket Médio</th><th>Atendimentos</th><th></th>
+        </tr></thead>
+        <tbody>${linhas}</tbody>
+      </table>
+    </div>`;
+
+  // Gráfico de evolução (só com 2+ meses)
+  if (dados.length >= 2 && cardEvol) {
+    cardEvol.style.display = 'block';
+    const maxR   = Math.max(...dados.map(d => d.resumo.receitaBruta), 1);
+    const maxAbs = Math.max(...dados.map(d => Math.abs(d.resumo.resultFinal)), 1);
+
+    el('evolucao-corpo').innerHTML = `
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#666;letter-spacing:.05em;margin-bottom:12px;">Receita Bruta</div>
+          ${dados.map(d => {
+            const w = (d.resumo.receitaBruta / maxR * 100).toFixed(0);
+            return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:80px;font-size:12px;font-weight:600;color:#555;flex-shrink:0;">${d.mes}</div>
+              <div style="flex:1;background:#e8ecf2;border-radius:6px;height:22px;overflow:hidden;">
+                <div style="width:${w}%;height:100%;background:var(--azul-claro);border-radius:6px;display:flex;align-items:center;padding:0 8px;">
+                  <span style="font-size:11px;color:#fff;font-weight:700;white-space:nowrap;">${fmt(d.resumo.receitaBruta)}</span>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#666;letter-spacing:.05em;margin-bottom:12px;">Resultado Final</div>
+          ${dados.map(d => {
+            const r   = d.resumo.resultFinal;
+            const w   = (Math.abs(r) / maxAbs * 100).toFixed(0);
+            const cor = r >= 0 ? 'var(--verde)' : 'var(--vermelho)';
+            return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:80px;font-size:12px;font-weight:600;color:#555;flex-shrink:0;">${d.mes}</div>
+              <div style="flex:1;background:#e8ecf2;border-radius:6px;height:22px;overflow:hidden;">
+                <div style="width:${w}%;height:100%;background:${cor};border-radius:6px;display:flex;align-items:center;padding:0 8px;">
+                  <span style="font-size:11px;color:#fff;font-weight:700;white-space:nowrap;">${fmt(r)}</span>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// NAVEGAÇÃO POR ABAS
+// ══════════════════════════════════════════════
+
+function trocarAba(nome) {
+  document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+  document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+  event.target.classList.add('ativa');
+  el('secao-' + nome).classList.add('ativa');
+  if (nome === 'relatorio')  renderRelatorio();
+  if (nome === 'historico')  renderHistorico();
+  if (nome === 'metas')      renderMetas();
+}
+
+// ══════════════════════════════════════════════
+// INICIALIZAR
+// ══════════════════════════════════════════════
+carregarSessao();
+carregarMetasSalvas();
+atualizarTudo();
+
+// Registro do Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('SW registrado — app funciona offline'))
+    .catch(err => console.warn('SW não registrado:', err));
+}
+</script>
+</body>
+</html>

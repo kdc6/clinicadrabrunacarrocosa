@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Apostila — Sistema da Clínica Dra. Bruna</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --verde:    #1a6b4a;
+      --verde-cl: #27ae60;
+      --verde-bg: #edfaf5;
+      --azul:     #1a5f8a;
+      --laranja:  #e07b1a;
+      --vermelho: #c0392b;
+      --roxo:     #7b3fb0;
+      --cinza:    #f4f6f9;
+      --borda:    #dde3ea;
+      --texto:    #2c3e50;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f0; color: var(--texto); font-size: 15px; line-height: 1.7; }
+
+    /* ── CAPA ── */
+    .capa {
+      background: linear-gradient(160deg, #062a1a 0%, #1a6b4a 55%, #27ae60 100%);
+      color: #fff; padding: 80px 40px; text-align: center; position: relative; overflow: hidden;
+    }
+    .capa::before { content:''; position:absolute; top:-100px; right:-100px; width:400px; height:400px; border-radius:50%; background:rgba(255,255,255,.04); }
+    .capa::after  { content:''; position:absolute; bottom:-80px; left:-80px;  width:300px; height:300px; border-radius:50%; background:rgba(255,255,255,.04); }
+    .capa-ico   { font-size:72px; display:block; margin-bottom:24px; position:relative; z-index:1; }
+    .capa h1    { font-size: clamp(28px,5vw,52px); font-weight:900; line-height:1.1; margin-bottom:12px; position:relative; z-index:1; }
+    .capa h1 em { font-style:normal; color:#7fffd4; }
+    .capa-sub   { font-size:18px; opacity:.8; margin-bottom:32px; position:relative; z-index:1; }
+    .capa-badges { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; position:relative; z-index:1; }
+    .capa-badge { background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); border-radius:50px; padding:8px 20px; font-size:13px; font-weight:700; }
+    .capa-info  { margin-top:48px; font-size:13px; opacity:.6; position:relative; z-index:1; }
+
+    /* ── ÍNDICE ── */
+    .indice { background:#fff; max-width:860px; margin:0 auto; padding:48px 40px; }
+    .indice h2 { font-size:22px; font-weight:900; color:var(--verde); margin-bottom:24px; padding-bottom:12px; border-bottom:3px solid var(--verde-bg); }
+    .indice-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .indice-item { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; text-decoration:none; color:var(--texto); transition:all .2s; border:1.5px solid transparent; }
+    .indice-item:hover { background:var(--verde-bg); border-color:var(--verde-cl); color:var(--verde); }
+    .indice-num { width:28px; height:28px; border-radius:50%; background:var(--verde); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0; }
+    .indice-txt { font-size:14px; font-weight:600; }
+
+    /* ── CONTEÚDO ── */
+    .conteudo { max-width:860px; margin:0 auto; }
+
+    /* ── CAPÍTULO ── */
+    .cap { background:#fff; padding:48px 40px; margin-bottom:4px; border-left:5px solid var(--verde); }
+    .cap-header { display:flex; align-items:center; gap:16px; margin-bottom:32px; padding-bottom:20px; border-bottom:2px solid var(--cinza); }
+    .cap-num { width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,var(--verde),var(--verde-cl)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; flex-shrink:0; }
+    .cap-titulo { font-size:26px; font-weight:900; color:var(--verde); line-height:1.2; }
+    .cap-sub    { font-size:14px; color:#888; margin-top:4px; }
+
+    h3 { font-size:18px; font-weight:800; color:var(--texto); margin:28px 0 14px; display:flex; align-items:center; gap:10px; }
+    h3::before { content:''; display:block; width:4px; height:20px; background:var(--verde-cl); border-radius:2px; }
+    h4 { font-size:15px; font-weight:700; color:var(--verde); margin:20px 0 10px; }
+    p  { margin-bottom:14px; color:#445; }
+    ul, ol { padding-left:24px; margin-bottom:16px; }
+    li { margin-bottom:8px; color:#445; line-height:1.6; }
+
+    /* ── PASSO A PASSO ── */
+    .passos { counter-reset:passo; margin:20px 0; }
+    .passo { counter-increment:passo; display:flex; gap:16px; margin-bottom:16px; }
+    .passo::before { content:counter(passo); width:30px; height:30px; border-radius:50%; background:var(--verde); color:#fff; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+    .passo-txt { flex:1; }
+    .passo-txt strong { display:block; font-size:14px; color:var(--texto); margin-bottom:4px; }
+    .passo-txt span { font-size:13px; color:#666; }
+
+    /* ── CAIXA DE DESTAQUE ── */
+    .box { border-radius:12px; padding:18px 20px; margin:20px 0; border-left:4px solid; }
+    .box-dica     { background:#edfaf5; border-color:var(--verde-cl); }
+    .box-atencao  { background:#fff8ec; border-color:var(--laranja); }
+    .box-cuidado  { background:#fff5f5; border-color:var(--vermelho); }
+    .box-info     { background:#e8f2fa; border-color:var(--azul); }
+    .box-titulo   { font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+    .box-dica    .box-titulo { color:var(--verde); }
+    .box-atencao .box-titulo { color:var(--laranja); }
+    .box-cuidado .box-titulo { color:var(--vermelho); }
+    .box-info    .box-titulo { color:var(--azul); }
+    .box p { margin-bottom:0; font-size:14px; }
+
+    /* ── MOCKUP DE TELA ── */
+    .mockup { background:linear-gradient(135deg,#0d3d2e,#1a6b4a); border-radius:16px; padding:20px; margin:20px 0; color:#fff; }
+    .mockup-bar { display:flex; gap:6px; margin-bottom:14px; }
+    .mockup-dot { width:10px; height:10px; border-radius:50%; }
+    .mockup-dot:nth-child(1){background:#ff5f57;} .mockup-dot:nth-child(2){background:#febc2e;} .mockup-dot:nth-child(3){background:#28c840;}
+    .mockup-campo { background:rgba(255,255,255,.1); border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:13px; }
+    .mockup-campo label { display:block; font-size:10px; opacity:.65; font-weight:700; margin-bottom:3px; text-transform:uppercase; }
+    .mockup-campo span  { font-weight:700; }
+    .mockup-btn { background:rgba(255,255,255,.2); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:700; display:inline-block; margin:4px 4px 4px 0; }
+    .mockup-kpi-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+    .mockup-kpi { background:rgba(255,255,255,.1); border-radius:10px; padding:10px; text-align:center; }
+    .mockup-kpi .v { font-size:18px; font-weight:900; color:#7fffd4; }
+    .mockup-kpi .l { font-size:9px; opacity:.7; font-weight:700; text-transform:uppercase; margin-top:2px; }
+    .mockup-row-item { background:rgba(255,255,255,.08); border-radius:8px; padding:10px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; font-size:12px; }
+    .mockup-verde { color:#7fffd4; font-weight:700; }
+    .mockup-red   { color:#ff8a80; font-weight:700; }
+    .mockup-abas  { display:flex; gap:4px; margin-bottom:14px; flex-wrap:wrap; }
+    .mockup-aba   { background:rgba(255,255,255,.1); border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600; }
+    .mockup-aba.ativa { background:rgba(255,255,255,.3); }
+
+    /* ── TABELA ── */
+    table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14px; }
+    th { background:var(--verde); color:#fff; padding:10px 14px; text-align:left; font-weight:700; }
+    td { padding:9px 14px; border-bottom:1px solid #e8eef0; }
+    tr:nth-child(even) td { background:#f7faf7; }
+
+    /* ── BADGE INLINE ── */
+    .badge { display:inline-block; padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700; }
+    .badge-v { background:#d4f5e5; color:var(--verde); }
+    .badge-a { background:#e8f2fa; color:var(--azul); }
+    .badge-l { background:#fef3e8; color:var(--laranja); }
+    .badge-r { background:#fdecea; color:var(--vermelho); }
+
+    /* ── ATALHOS ── */
+    .atalho { background:#f4f7fc; border:1.5px solid var(--borda); border-radius:8px; padding:4px 10px; font-size:12px; font-weight:700; color:var(--texto); display:inline-block; margin:2px; font-family:monospace; }
+
+    /* ── GRID ── */
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+    @media(max-width:600px) { .grid-2 { grid-template-columns:1fr; } .indice-grid { grid-template-columns:1fr; } }
+
+    /* ── SEPARADOR ── */
+    .sep { height:4px; background:linear-gradient(90deg,var(--verde),var(--verde-cl),transparent); margin:0; }
+
+    /* ── RODAPÉ ── */
+    .rodape { background:linear-gradient(135deg,#062a1a,#1a6b4a); color:rgba(255,255,255,.7); text-align:center; padding:40px 24px; font-size:13px; }
+    .rodape strong { color:#7fffd4; }
+
+    @media print {
+      body { background:#fff; font-size:13px; }
+      .capa { padding:40px 24px; }
+      .cap  { padding:32px 24px; break-inside:avoid; }
+      .box  { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPA                                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="capa">
+  <span class="capa-ico">🦷</span>
+  <h1>Apostila do<br/><em>Sistema da Clínica</em></h1>
+  <p class="capa-sub">Guia completo de uso — Clínica Odontológica Dra. Bruna</p>
+  <div class="capa-badges">
+    <div class="capa-badge">📅 Agenda</div>
+    <div class="capa-badge">💰 Caixa do Dia</div>
+    <div class="capa-badge">👥 Pacientes</div>
+    <div class="capa-badge">📦 Estoque</div>
+    <div class="capa-badge">📊 Fechamento</div>
+    <div class="capa-badge">💬 WhatsApp</div>
+  </div>
+  <div class="capa-info">Nova Iguaçu, RJ &nbsp;·&nbsp; 2026 &nbsp;·&nbsp; BPO Financeiro</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- ÍNDICE                                             -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="indice">
+  <h2>Índice</h2>
+  <div class="indice-grid">
+    <a href="#cap1"  class="indice-item"><div class="indice-num">1</div><div class="indice-txt">O que é o sistema e como acessar</div></a>
+    <a href="#cap2"  class="indice-item"><div class="indice-num">2</div><div class="indice-txt">Login — entrando no sistema</div></a>
+    <a href="#cap3"  class="indice-item"><div class="indice-num">3</div><div class="indice-txt">Caixa do Dia — visão geral</div></a>
+    <a href="#cap4"  class="indice-item"><div class="indice-num">4</div><div class="indice-txt">Agenda — marcar e gerenciar consultas</div></a>
+    <a href="#cap5"  class="indice-item"><div class="indice-num">5</div><div class="indice-txt">WhatsApp — lembrete automático</div></a>
+    <a href="#cap6"  class="indice-item"><div class="indice-num">6</div><div class="indice-txt">Pacientes — controle de pagamentos</div></a>
+    <a href="#cap7"  class="indice-item"><div class="indice-num">7</div><div class="indice-txt">Ficha Odontológica — histórico do paciente</div></a>
+    <a href="#cap8"  class="indice-item"><div class="indice-num">8</div><div class="indice-txt">Convênios — planos e procedimentos</div></a>
+    <a href="#cap9"  class="indice-item"><div class="indice-num">9</div><div class="indice-txt">Estoque — controle de materiais</div></a>
+    <a href="#cap10" class="indice-item"><div class="indice-num">10</div><div class="indice-txt">Contas a Pagar — despesas da clínica</div></a>
+    <a href="#cap11" class="indice-item"><div class="indice-num">11</div><div class="indice-txt">Fluxo de Caixa — histórico completo</div></a>
+    <a href="#cap12" class="indice-item"><div class="indice-num">12</div><div class="indice-txt">Fechamento do Dia — relatório PDF</div></a>
+    <a href="#cap13" class="indice-item"><div class="indice-num">13</div><div class="indice-txt">Configurações — usuários e backup</div></a>
+    <a href="#cap14" class="indice-item"><div class="indice-num">14</div><div class="indice-txt">Instalar no celular e no computador</div></a>
+  </div>
+</div>
+<div class="sep"></div>
+
+<div class="conteudo">
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 1 — O QUE É O SISTEMA                    -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap1">
+  <div class="cap-header">
+    <div class="cap-num">1</div>
+    <div><div class="cap-titulo">O que é o sistema e como acessar</div><div class="cap-sub">Entendendo a ferramenta antes de usar</div></div>
+  </div>
+
+  <p>O <strong>Sistema da Clínica Dra. Bruna</strong> é um programa de gestão criado especialmente para a sua clínica odontológica. Ele funciona diretamente no navegador (Chrome, Edge) — não precisa instalar nada e pode ser usado no computador e no celular.</p>
+
+  <h3>Para que serve?</h3>
+  <div class="grid-2">
+    <div class="box box-dica">
+      <div class="box-titulo">🗓 Agenda diária</div>
+      <p>Marque consultas, veja quem vem hoje e envie lembretes pelo WhatsApp.</p>
+    </div>
+    <div class="box box-dica">
+      <div class="box-titulo">💰 Caixa do dia</div>
+      <p>Registre cada consulta, despesa e recebimento em tempo real.</p>
+    </div>
+    <div class="box box-dica">
+      <div class="box-titulo">👥 Pacientes</div>
+      <p>Acompanhe quem está devendo, quem está em dia e a ficha de cada um.</p>
+    </div>
+    <div class="box box-dica">
+      <div class="box-titulo">📦 Estoque</div>
+      <p>Saiba quando os materiais estão acabando antes de ficar sem.</p>
+    </div>
+  </div>
+
+  <h3>Como abrir o sistema</h3>
+  <div class="passos">
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>No computador (opção 1 — arquivo .bat)</strong>
+        <span>Vá até a pasta do sistema e clique duas vezes no arquivo <strong>iniciar.bat</strong>. Uma janela preta vai abrir e o sistema abrirá automaticamente no Chrome.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>No computador (opção 2 — já instalado)</strong>
+        <span>Se você já instalou o sistema como aplicativo (ver Capítulo 14), procure <strong>"Clínica Bruna"</strong> no menu Iniciar do Windows ou na área de trabalho.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>No celular</strong>
+        <span>Abra o Chrome e acesse o endereço do sistema. Se instalou como app, toque no ícone da tela inicial.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="box box-info">
+    <div class="box-titulo">ℹ Sobre os dados</div>
+    <p>Todos os dados são salvos automaticamente no navegador. Não precisa clicar em "Salvar" — o sistema guarda tudo sozinho a cada alteração. Se fechar e abrir novamente, tudo estará lá.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 2 — LOGIN                                 -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap2">
+  <div class="cap-header">
+    <div class="cap-num">2</div>
+    <div><div class="cap-titulo">Login — entrando no sistema</div><div class="cap-sub">Como acessar com segurança</div></div>
+  </div>
+
+  <p>Ao abrir o sistema, a primeira coisa que aparece é a <strong>tela de login</strong>. Ela existe para proteger os dados da clínica e saber quem está usando o sistema.</p>
+
+  <div class="mockup">
+    <div class="mockup-bar"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:36px;">🦷</div>
+      <div style="font-weight:900;font-size:16px;">Clínica Dra. Bruna</div>
+      <div style="font-size:11px;opacity:.6;">Nova Iguaçu, RJ — Sistema de Gestão</div>
+    </div>
+    <div class="mockup-campo"><label>Usuário</label><span>Dra. Bruna (Admin) ▾</span></div>
+    <div class="mockup-campo"><label>Senha</label><span>••••</span></div>
+    <div style="background:#27ae60;border-radius:8px;padding:10px;text-align:center;font-weight:900;margin-top:12px;">Entrar</div>
+  </div>
+
+  <h3>Como fazer login</h3>
+  <div class="passos">
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Escolha o usuário</strong>
+        <span>No campo <em>Usuário</em>, selecione o seu nome na lista suspensa.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Digite a senha</strong>
+        <span>Informe a sua senha. A senha padrão inicial é <strong>1234</strong>. Recomendamos trocar depois (ver Capítulo 13).</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Clique em "Entrar" ou pressione Enter</strong>
+        <span>O sistema abrirá direto no Caixa do Dia.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Como sair do sistema</h3>
+  <p>No canto superior direito do sistema, ao lado da data, aparece o nome do usuário logado e um botão <strong>"Sair"</strong>. Clique nele para fazer logout.</p>
+
+  <div class="box box-atencao">
+    <div class="box-titulo">⚠ Atenção</div>
+    <p>A sessão de login dura enquanto a aba do navegador estiver aberta. Se fechar o Chrome e abrir novamente, o sistema pedirá a senha outra vez. Isso é normal e garante a segurança dos dados.</p>
+  </div>
+
+  <table>
+    <tr><th>Perfil</th><th>O que pode fazer</th></tr>
+    <tr><td><span class="badge badge-v">Admin</span></td><td>Acesso completo: todas as abas, configurações, criar usuários</td></tr>
+    <tr><td><span class="badge badge-a">Dentista</span></td><td>Caixa, agenda, pacientes, estoque, fechamento</td></tr>
+    <tr><td><span class="badge badge-l">Recepção</span></td><td>Caixa, agenda, pacientes, contas a pagar</td></tr>
+  </table>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 3 — CAIXA DO DIA                         -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap3">
+  <div class="cap-header">
+    <div class="cap-num">3</div>
+    <div><div class="cap-titulo">Caixa do Dia</div><div class="cap-sub">A tela principal — tudo que acontece hoje</div></div>
+  </div>
+
+  <p>O <strong>Caixa do Dia</strong> é a primeira aba que aparece ao entrar no sistema. É aqui que você registra consultas, despesas e recebimentos ao longo do dia.</p>
+
+  <div class="mockup">
+    <div class="mockup-bar"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+    <div class="mockup-abas">
+      <div class="mockup-aba ativa">■ Caixa do Dia</div><div class="mockup-aba">📅 Agenda</div>
+      <div class="mockup-aba">👥 Pacientes</div><div class="mockup-aba">📦 Estoque</div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:18px;font-weight:900;color:#7fffd4;">Boa tarde, Dra. Bruna!</div>
+      <div style="font-size:11px;opacity:.6;">Terça-feira, 20 de Julho de 2026</div>
+    </div>
+    <div class="mockup-kpi-row">
+      <div class="mockup-kpi"><div class="v">4</div><div class="l">Consultas hoje</div></div>
+      <div class="mockup-kpi"><div class="v">R$ 1.450</div><div class="l">Entradas hoje</div></div>
+      <div class="mockup-kpi"><div class="v">R$ 3.820</div><div class="l">Saldo total</div></div>
+    </div>
+    <div class="mockup-row-item"><span>Consulta — Ana Lima (Pix)</span><span class="mockup-verde">+ R$ 350</span></div>
+    <div class="mockup-row-item"><span>Restauração — Marcos (Dinheiro)</span><span class="mockup-verde">+ R$ 280</span></div>
+    <div class="mockup-row-item"><span>Materiais Dental Speed</span><span class="mockup-red">− R$ 680</span></div>
+  </div>
+
+  <h3>Os 3 números no topo</h3>
+  <table>
+    <tr><th>Número</th><th>O que significa</th></tr>
+    <tr><td><strong>Consultas Hoje</strong></td><td>Quantidade de atendimentos registrados no dia de hoje</td></tr>
+    <tr><td><strong>Entradas Hoje</strong></td><td>Soma de tudo que entrou em dinheiro somente hoje</td></tr>
+    <tr><td><strong>Saldo Total</strong></td><td>Todo o dinheiro em caixa desde o início (pode incluir meses anteriores)</td></tr>
+  </table>
+
+  <h3>Alertas automáticos</h3>
+  <p>Logo abaixo dos números, o sistema mostra alertas importantes:</p>
+  <ul>
+    <li><span class="badge badge-r">Vermelho</span> — Pacientes com pagamento atrasado</li>
+    <li><span class="badge badge-l">Laranja</span> — Contas que vencem hoje</li>
+    <li><span class="badge badge-v">Verde</span> — Tudo em dia, sem pendências</li>
+  </ul>
+
+  <h3>Registrar uma consulta particular</h3>
+  <div class="passos">
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Clique no botão "Registrar Consulta" 🩺</strong>
+        <span>Uma janela vai abrir com os campos para preencher.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Preencha o nome do paciente</strong>
+        <span>Digite o nome completo. Se o paciente já existir no cadastro, o sistema o reconhecerá.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Escolha o procedimento</strong>
+        <span>Selecione na lista: Consulta, Limpeza, Restauração, Canal, Extração, Clareamento, Prótese, etc.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Informe o valor total e o valor recebido hoje</strong>
+        <span>Se o paciente pagou tudo, coloque o mesmo valor nos dois campos. Se vai pagar parcelado, informe só o que entrou hoje.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Escolha a forma de pagamento e clique em "Registrar"</strong>
+        <span>O lançamento aparecerá na lista de movimentos do dia e o paciente será criado automaticamente em Pacientes.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Registrar uma despesa</h3>
+  <p>Clique em <strong>"Registrar Despesa"</strong> 💸 e preencha:</p>
+  <ul>
+    <li><strong>Categoria</strong> — Materiais, laboratório, energia, salário, etc.</li>
+    <li><strong>Valor</strong> — Quanto foi gasto</li>
+    <li><strong>Forma de pagamento</strong> — Pix, boleto, dinheiro, etc.</li>
+  </ul>
+
+  <h3>Registrar um recebimento avulso</h3>
+  <p>Use <strong>"Registrar Recebimento"</strong> 💳 para valores que não são de consulta direta — como repasse de convênio, pagamento de parcela antiga ou depósito bancário.</p>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Dica — Excluir um lançamento errado</div>
+    <p>Se errou um lançamento, clique no botão <strong>✕</strong> ao lado do item na lista. O sistema pedirá confirmação antes de excluir.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 4 — AGENDA                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap4">
+  <div class="cap-header">
+    <div class="cap-num">4</div>
+    <div><div class="cap-titulo">Agenda</div><div class="cap-sub">Calendário visual de consultas</div></div>
+  </div>
+
+  <p>A aba <strong>Agenda</strong> mostra um calendário mensal com todos os agendamentos. Cada dia com consulta marcada mostra um ponto colorido.</p>
+
+  <div class="mockup">
+    <div class="mockup-bar"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="font-size:16px;font-weight:900;">◀</div>
+      <div style="font-size:16px;font-weight:900;color:#7fffd4;">Julho 2026 &nbsp;<span style="font-size:12px;font-weight:600;opacity:.7;">(8 agendamentos)</span></div>
+      <div style="font-size:16px;font-weight:900;">▶</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;text-align:center;">
+      <div style="font-size:10px;opacity:.5;padding:4px;">Dom</div><div style="font-size:10px;opacity:.5;padding:4px;">Seg</div><div style="font-size:10px;opacity:.5;padding:4px;">Ter</div><div style="font-size:10px;opacity:.5;padding:4px;">Qua</div><div style="font-size:10px;opacity:.5;padding:4px;">Qui</div><div style="font-size:10px;opacity:.5;padding:4px;">Sex</div><div style="font-size:10px;opacity:.5;padding:4px;">Sáb</div>
+      <div style="font-size:11px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px;">1</div>
+      <div style="font-size:11px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px;">2</div>
+      <div style="font-size:11px;background:rgba(255,255,255,.2);border-radius:6px;padding:6px;border:1.5px solid #7fffd4;">3<br/><span style="display:block;width:6px;height:6px;border-radius:50%;background:#7fffd4;margin:2px auto 0;"></span></div>
+      <div style="font-size:11px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px;">4</div>
+      <div style="font-size:11px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px;">5</div>
+      <div style="font-size:11px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px;">6</div>
+      <div style="font-size:11px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px;">7</div>
+    </div>
+    <div class="mockup-row-item"><span><strong>08h30</strong> &nbsp; Maria Silva — Limpeza</span><span style="background:#1a5f8a;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;">Agendado</span></div>
+    <div class="mockup-row-item"><span><strong>10h00</strong> &nbsp; Carlos Melo — Restauração</span><span style="background:#27ae60;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;">Confirmado</span></div>
+  </div>
+
+  <h3>Como marcar um novo agendamento</h3>
+  <div class="passos">
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Clique em "+ Agendar"</strong>
+        <span>O botão fica no canto superior direito da aba Agenda.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Preencha a data e o horário</strong>
+        <span>Use o formato DD/MM para a data (ex: 25/07) e selecione a hora no campo de horário.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Informe o nome do paciente e o WhatsApp</strong>
+        <span>O WhatsApp com DDD é necessário para enviar lembrete (ex: 21 98765-4321). Não precisa do +55.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Escolha o procedimento e o convênio</strong>
+        <span>Selecione na lista. O convênio fica em branco para consulta particular.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Adicione observações se necessário</strong>
+        <span>Ex: "paciente alérgica à penicilina", "trazer radiografia".</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Clique em "+ Agendar"</strong>
+        <span>O agendamento aparecerá no calendário com um ponto colorido no dia marcado.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Navegando pelo calendário</h3>
+  <ul>
+    <li>Use as setas <strong>◀ ▶</strong> para navegar entre os meses</li>
+    <li>Clique em um dia no calendário para ver os agendamentos daquele dia</li>
+    <li>Clique em <strong>"Ver Hoje"</strong> para voltar ao dia atual</li>
+  </ul>
+
+  <h3>Cores dos agendamentos</h3>
+  <table>
+    <tr><th>Cor do ponto</th><th>Status</th><th>Significado</th></tr>
+    <tr><td>🔵 Azul</td><td><span class="badge badge-a">Agendado</span></td><td>Marcado mas ainda não confirmado pelo paciente</td></tr>
+    <tr><td>🟢 Verde</td><td><span class="badge badge-v">Confirmado</span></td><td>Paciente confirmou presença</td></tr>
+    <tr><td>🔴 Vermelho</td><td><span class="badge badge-r">Cancelado</span></td><td>Consulta foi cancelada</td></tr>
+    <tr><td>⚫ Cinza</td><td><span class="badge">Realizado</span></td><td>Consulta aconteceu</td></tr>
+  </table>
+
+  <h3>Como atualizar o status de um agendamento</h3>
+  <p>Clique no botão <strong>✎</strong> (lápis) ao lado do agendamento, mude o campo <em>Status</em> e salve.</p>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Dica — Marcar como Realizado</div>
+    <p>Quando o paciente terminar a consulta, edite o agendamento e mude para <strong>Realizado</strong>. Isso ajuda a ter um histórico fiel do mês.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 5 — WHATSAPP                             -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap5">
+  <div class="cap-header">
+    <div class="cap-num">5</div>
+    <div><div class="cap-titulo">WhatsApp — lembrete automático</div><div class="cap-sub">Reduzindo faltas com um clique</div></div>
+  </div>
+
+  <p>O sistema gera automaticamente uma mensagem de lembrete de consulta para ser enviada pelo WhatsApp. Com um clique, o WhatsApp abre com a mensagem já escrita — é só enviar.</p>
+
+  <h3>Como enviar o lembrete</h3>
+  <div class="passos">
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Abra a aba Agenda</strong>
+        <span>Navegue até o dia do agendamento.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Localize o agendamento do paciente</strong>
+        <span>Clique no dia no calendário ou veja a lista de hoje.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Clique no botão verde 💬</strong>
+        <span>O WhatsApp abrirá (no celular) ou o WhatsApp Web abrirá (no computador) com a mensagem já preenchida para o número do paciente.</span>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="passo-txt">
+        <strong>Clique em "Enviar" no WhatsApp</strong>
+        <span>Pronto! O paciente receberá o lembrete.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Modelo da mensagem enviada</h3>
+  <div style="background:#f0f8f0;border:1.5px solid var(--verde-cl);border-radius:12px;padding:20px;margin:16px 0;font-size:14px;line-height:1.8;">
+    <div style="background:#fff;border-radius:12px;padding:14px;max-width:320px;box-shadow:0 2px 8px rgba(0,0,0,.1);">
+      Olá <strong>Maria Silva</strong>! 😊<br/><br/>
+      Lembramos de sua consulta agendada na <strong>Clínica Odontológica Dra. Bruna</strong>:<br/><br/>
+      📅 Data: <strong>25/07</strong><br/>
+      ⏰ Horário: <strong>09h00</strong><br/>
+      🦷 Procedimento: <strong>Limpeza</strong><br/><br/>
+      Qualquer dúvida, estamos à disposição!<br/>
+      <em>Nova Iguaçu, RJ</em>
+    </div>
+  </div>
+
+  <div class="box box-atencao">
+    <div class="box-titulo">⚠ Importante</div>
+    <p>O botão 💬 só aparece se o agendamento tiver o número de WhatsApp preenchido. Certifique-se de informar o celular com DDD ao criar o agendamento.</p>
+  </div>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Quando enviar o lembrete?</div>
+    <p>O ideal é enviar <strong>1 dia antes</strong> da consulta. Por exemplo: na sexta-feira, abra a agenda de sábado e envie os lembretes para todos os pacientes do dia seguinte.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 6 — PACIENTES                            -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap6">
+  <div class="cap-header">
+    <div class="cap-num">6</div>
+    <div><div class="cap-titulo">Pacientes</div><div class="cap-sub">Controle de pagamentos e recebíveis</div></div>
+  </div>
+
+  <p>A aba <strong>Pacientes</strong> mostra todos os pacientes com tratamento em andamento e o status de pagamento de cada um.</p>
+
+  <h3>Entendendo os cards de pacientes</h3>
+  <div class="mockup">
+    <div class="mockup-bar"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+    <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:14px;border-left:4px solid var(--laranja);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-weight:900;font-size:15px;">👤 &nbsp; Carlos Melo</div>
+        <div style="background:rgba(230,126,34,.3);border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;color:#febc2e;">Em dia</div>
+      </div>
+      <div style="font-size:12px;opacity:.7;margin-bottom:10px;">Prótese total superior &nbsp;|&nbsp; Próx. venc.: 15/07</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;text-align:center;">
+        <div><div style="font-size:15px;font-weight:900;">R$ 3.200</div><div style="font-size:10px;opacity:.6;">TOTAL</div></div>
+        <div><div style="font-size:15px;font-weight:900;color:#7fffd4;">R$ 1.600</div><div style="font-size:10px;opacity:.6;">PAGO</div></div>
+        <div><div style="font-size:15px;font-weight:900;color:#febc2e;">R$ 1.600</div><div style="font-size:10px;opacity:.6;">EM ABERTO</div></div>
+        <div><div style="font-size:15px;font-weight:900;color:#7fb3ff;">50%</div><div style="font-size:10px;opacity:.6;">QUITADO</div></div>
+      </div>
+      <div style="background:rgba(255,255,255,.1);border-radius:6px;height:8px;margin-bottom:10px;">
+        <div style="background:#febc2e;width:50%;height:100%;border-radius:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Campo</th><th>Significado</th></tr>
+    <tr><td><strong>TOTAL</strong></td><td>Valor total do tratamento contratado</td></tr>
+    <tr><td><strong>PAGO</strong></td><td>Quanto já foi recebido da clínica</td></tr>
+    <tr><td><strong>EM ABERTO</strong></td><td>Diferença — o que o paciente ainda deve</td></tr>
+    <tr><td><strong>% QUITADO</strong></td><td>Progresso de pagamento. A barra colorida mostra visualmente</td></tr>
+  </table>
+
+  <h3>Status do paciente</h3>
+  <table>
+    <tr><th>Status</th><th>Significado</th><th>Borda do card</th></tr>
+    <tr><td><span class="badge badge-v">Quitado</span></td><td>Pagou tudo</td><td>Cinza</td></tr>
+    <tr><td><span class="badge badge-l">Em dia</span></td><td>Pagamentos em dia</td><td>Verde</td></tr>
+    <tr><td><span class="badge badge-r">Atrasado</span></td><td>Vencimento passou sem pagamento</td><td>Vermelho</td></tr>
+  </table>
+
+  <h3>Como cadastrar um novo paciente</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Novo Paciente"</strong><span>Botão verde no canto superior direito da aba.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Preencha o nome e o tratamento</strong><span>Ex: "Maria Silva" e "Canal + Coroa".</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Informe o valor total e a entrada já paga</strong><span>Se o paciente pagou R$ 300 de entrada hoje, coloque isso no campo "Entrada Paga".</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Informe o próximo vencimento</strong><span>Ex: 25/07. O sistema usará isso para alertas de atraso.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Adicionar"</strong><span>O paciente aparecerá na lista.</span></div></div>
+  </div>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Pacientes criados pelo Caixa do Dia</div>
+    <p>Quando você registra uma consulta no Caixa do Dia e informa o valor total, o paciente é criado automaticamente na aba Pacientes. Não precisa cadastrar duas vezes.</p>
+  </div>
+
+  <h3>Como registrar um pagamento de parcela</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Localize o paciente na lista</strong><span>Use a barra de busca ou os filtros: Em dia, Atrasados, Quitados.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Receber Pagamento"</strong><span>Uma janela vai abrir mostrando o saldo devedor.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Informe o valor recebido e a forma de pagamento</strong><span>O sistema já sugere o valor em aberto. Mude se recebeu parcial.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "Confirmar"</strong><span>O pagamento será lançado automaticamente no Caixa do Dia e o status do paciente será atualizado.</span></div></div>
+  </div>
+
+  <h3>Filtros e busca</h3>
+  <ul>
+    <li><strong>Busca por nome</strong> — Digite parte do nome ou do tratamento na caixa de busca</li>
+    <li><strong>Todos</strong> — Mostra todos os pacientes cadastrados</li>
+    <li><strong>Em dia</strong> — Só os que estão pagando corretamente</li>
+    <li><strong>Atrasados</strong> — Prioridade: quem está devendo além do vencimento</li>
+    <li><strong>Quitados</strong> — Pacientes que terminaram de pagar</li>
+  </ul>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 7 — FICHA ODONTOLÓGICA                   -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap7">
+  <div class="cap-header">
+    <div class="cap-num">7</div>
+    <div><div class="cap-titulo">Ficha Odontológica</div><div class="cap-sub">Histórico completo de cada paciente</div></div>
+  </div>
+
+  <p>Cada paciente tem uma <strong>ficha odontológica</strong> onde você pode guardar informações clínicas importantes: foto, histórico médico, alergias e procedimentos realizados.</p>
+
+  <h3>Como acessar a ficha</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Vá para a aba Pacientes</strong><span>Encontre o paciente na lista.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique no botão "📋 Ficha"</strong><span>Um botão azul ao lado de "Editar". A ficha abrirá em uma janela.</span></div></div>
+  </div>
+
+  <h3>O que tem na ficha</h3>
+  <table>
+    <tr><th>Campo</th><th>O que colocar</th><th>Exemplo</th></tr>
+    <tr><td><strong>Foto</strong></td><td>Foto do paciente (até 500KB)</td><td>Selfie ou foto do documento</td></tr>
+    <tr><td><strong>Anamnese</strong></td><td>Histórico médico e queixas</td><td>Hipertensão, usa metformina, tem diabetes</td></tr>
+    <tr><td><strong>Alergias</strong></td><td>Alergias conhecidas</td><td>Penicilina, látex</td></tr>
+    <tr><td><strong>Histórico de procedimentos</strong></td><td>O que foi feito e quando</td><td>22/06 — Canal dente 36<br/>05/07 — Restauração dente 45</td></tr>
+    <tr><td><strong>Observações</strong></td><td>Notas livres sobre o paciente</td><td>Paciente ansiosa, prefere mais anestesia</td></tr>
+  </table>
+
+  <h3>Como adicionar a foto do paciente</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Abra a ficha do paciente</strong><span>Clique em "📋 Ficha".</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "📷 Alterar foto"</strong><span>Abaixo da imagem circular no topo da ficha.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Selecione a foto no computador ou celular</strong><span>Use uma imagem pequena (até 500KB). O celular pode tirar foto diretamente.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>A foto aparece na prévia</strong><span>Clique em "💾 Salvar Ficha" para confirmar.</span></div></div>
+  </div>
+
+  <div class="box box-atencao">
+    <div class="box-titulo">⚠ Alergias aparecem destacadas</div>
+    <p>Se você preencher o campo de alergias na ficha, a informação vai aparecer em <strong style="color:var(--vermelho);">vermelho</strong> diretamente no card do paciente na lista — para nunca passar despercebida.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 8 — CONVÊNIOS                            -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap8">
+  <div class="cap-header">
+    <div class="cap-num">8</div>
+    <div><div class="cap-titulo">Convênios</div><div class="cap-sub">Planos odontológicos e tabela de procedimentos</div></div>
+  </div>
+
+  <p>A aba <strong>Convênios</strong> registra os planos odontológicos atendidos pela clínica e a tabela de valores de cada procedimento por convênio.</p>
+
+  <h3>Convênios pré-cadastrados</h3>
+  <p>O sistema já vem com os convênios mais comuns:</p>
+  <ul>
+    <li>🟢 <strong>Particular</strong> — consultas sem plano</li>
+    <li>🔵 <strong>OdontoPrev</strong> — com tabela de procedimentos</li>
+    <li>🟣 <strong>Amil Dental</strong></li>
+    <li>🟠 <strong>SulAmérica</strong></li>
+    <li>🔴 <strong>UniOdonto</strong></li>
+  </ul>
+
+  <h3>Como adicionar um novo convênio</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Convênio"</strong><span>Botão no topo da aba.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Informe o nome do convênio</strong><span>Ex: "Bradesco Saúde Dental".</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Escolha uma cor identificadora</strong><span>Para diferenciar visualmente na agenda e nos registros.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Adicionar"</strong><span>O convênio aparecerá na lista.</span></div></div>
+  </div>
+
+  <h3>Como adicionar procedimentos ao convênio</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Localize o convênio na lista</strong><span>Cada convênio aparece como um card.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Procedimento" dentro do card</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Informe o nome do procedimento e o valor</strong><span>Ex: "Restauração simples" — R$ 45,00. Se for coparticipação sem valor fixo, coloque 0.</span></div></div>
+  </div>
+
+  <div class="box box-info">
+    <div class="box-titulo">ℹ Por que cadastrar convênios?</div>
+    <p>Ao marcar uma consulta na Agenda ou no Caixa do Dia, você seleciona o convênio. Isso permite ao analista BPO separar o faturamento de particular e convênios no relatório mensal.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 9 — ESTOQUE                              -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap9">
+  <div class="cap-header">
+    <div class="cap-num">9</div>
+    <div><div class="cap-titulo">Estoque</div><div class="cap-sub">Controle de materiais odontológicos</div></div>
+  </div>
+
+  <p>A aba <strong>Estoque</strong> permite acompanhar a quantidade de materiais da clínica e receber alertas quando algum item está acabando.</p>
+
+  <h3>Itens pré-cadastrados</h3>
+  <table>
+    <tr><th>Item</th><th>Categoria</th><th>Unidade</th></tr>
+    <tr><td>Luva de procedimento</td><td>EPI</td><td>caixa</td></tr>
+    <tr><td>Máscara cirúrgica</td><td>EPI</td><td>un</td></tr>
+    <tr><td>Anestesia — Lidocaína 2%</td><td>Anestésico</td><td>tubete</td></tr>
+    <tr><td>Resina composta</td><td>Restauração</td><td>bisnaga</td></tr>
+    <tr><td>Cimento de ionômero</td><td>Restauração</td><td>frasco</td></tr>
+    <tr><td>Dique de borracha</td><td>Endodontia</td><td>un</td></tr>
+    <tr><td>Fio de sutura</td><td>Cirurgia</td><td>envelope</td></tr>
+    <tr><td>Ácido fosfórico 37%</td><td>Restauração</td><td>seringa</td></tr>
+  </table>
+
+  <h3>Entendendo as cores dos itens</h3>
+  <table>
+    <tr><th>Cor</th><th>Situação</th><th>O que fazer</th></tr>
+    <tr><td style="background:#fff5f5;border-left:4px solid var(--vermelho);">🔴 Vermelho</td><td>Zerado — acabou</td><td>Comprar com urgência</td></tr>
+    <tr><td style="background:#fff8ec;border-left:4px solid var(--laranja);">🟠 Laranja</td><td>Abaixo do mínimo</td><td>Pedido no próximo pedido</td></tr>
+    <tr><td style="background:#f4fdf8;border-left:4px solid var(--verde-cl);">🟢 Verde</td><td>Estoque ok</td><td>Nenhuma ação necessária</td></tr>
+  </table>
+
+  <h3>Como dar entrada de material (comprei mais)</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Localize o item na lista</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique no botão "+"</strong><span>Uma caixa vai perguntar quantas unidades foram compradas.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Digite a quantidade e confirme</strong><span>O estoque é atualizado imediatamente.</span></div></div>
+  </div>
+
+  <h3>Como baixar estoque (usei o material)</h3>
+  <p>Clique no botão <strong>"−"</strong> ao lado do item e informe quantas unidades foram usadas.</p>
+
+  <h3>Como adicionar novo item ao estoque</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Clique em "+ Novo Item"</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Preencha: nome, categoria, quantidade atual, quantidade mínima e unidade</strong><span>A quantidade mínima é o ponto de alerta — quando cair abaixo disso, o sistema avisa.</span></div></div>
+  </div>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Alertas no Caixa do Dia</div>
+    <p>Se houver itens zerados ou abaixo do mínimo, um aviso aparece também na tela do Caixa do Dia, para não passar despercebido no começo do dia.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 10 — CONTAS A PAGAR                      -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap10">
+  <div class="cap-header">
+    <div class="cap-num">10</div>
+    <div><div class="cap-titulo">Contas a Pagar</div><div class="cap-sub">Despesas fixas e variáveis da clínica</div></div>
+  </div>
+
+  <p>A aba <strong>Contas a Pagar</strong> controla todas as despesas da clínica: aluguel, energia, fornecedores, salários e impostos.</p>
+
+  <h3>Contas pré-cadastradas</h3>
+  <table>
+    <tr><th>Conta</th><th>Valor</th><th>Categoria</th></tr>
+    <tr><td>Arrendamento da clínica</td><td>R$ 1.800</td><td>Fixo</td></tr>
+    <tr><td>Materiais — Dental Speed</td><td>R$ 680</td><td>Variável</td></tr>
+    <tr><td>Energia elétrica</td><td>R$ 320</td><td>Fixo</td></tr>
+    <tr><td>Internet + Telefone</td><td>R$ 189</td><td>Fixo</td></tr>
+    <tr><td>Laboratório de prótese</td><td>R$ 1.200</td><td>Variável</td></tr>
+    <tr><td>Salário da atendente</td><td>R$ 1.400</td><td>Fixo</td></tr>
+    <tr><td>DAS — Simples Nacional</td><td>R$ 380</td><td>Imposto</td></tr>
+  </table>
+
+  <h3>Como registrar o pagamento de uma conta</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Localize a conta na lista</strong><span>Use os filtros: Todas, Pendentes, Vencem Hoje, Pagas.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "Pagar"</strong><span>Uma janela confirmará o valor, a data e a forma de pagamento.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Confirme o pagamento</strong><span>O valor será lançado automaticamente no Fluxo de Caixa como saída.</span></div></div>
+  </div>
+
+  <h3>Como adicionar uma conta nova</h3>
+  <p>Clique em <strong>"+ Nova Conta"</strong> e preencha: descrição, categoria (Fixo / Variável / Imposto), valor, data de vencimento e forma de pagamento.</p>
+
+  <div class="box box-atencao">
+    <div class="box-titulo">⚠ Atenção aos vencimentos</div>
+    <p>O sistema alerta no Caixa do Dia quando uma conta <strong>vence hoje</strong>. Verifique este alerta toda manhã antes de começar o atendimento.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 11 — FLUXO DE CAIXA                      -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap11">
+  <div class="cap-header">
+    <div class="cap-num">11</div>
+    <div><div class="cap-titulo">Fluxo de Caixa</div><div class="cap-sub">Histórico completo de entradas e saídas</div></div>
+  </div>
+
+  <p>O <strong>Fluxo de Caixa</strong> é a memória completa de tudo que passou pelo caixa: todas as entradas e saídas, organizadas por data, com saldo acumulado em cada linha.</p>
+
+  <h3>Como ler a tabela de fluxo</h3>
+  <table>
+    <tr><th>Coluna</th><th>Significado</th></tr>
+    <tr><td><strong>Data</strong></td><td>Dia em que o movimento ocorreu</td></tr>
+    <tr><td><strong>Hora</strong></td><td>Horário do lançamento</td></tr>
+    <tr><td><strong>Descrição</strong></td><td>O que foi o movimento (ex: "Consulta — Maria Pix")</td></tr>
+    <tr><td><strong>Categoria</strong></td><td>Tipo do movimento: Consulta, Fixo, Variável, Imposto...</td></tr>
+    <tr><td style="color:var(--verde);font-weight:700;">Entrada</td><td>Dinheiro que entrou</td></tr>
+    <tr><td style="color:var(--vermelho);font-weight:700;">Saída</td><td>Dinheiro que saiu</td></tr>
+    <tr><td><strong>Saldo</strong></td><td>Saldo acumulado após aquele movimento</td></tr>
+  </table>
+
+  <h3>Lançamento manual</h3>
+  <p>Se precisar lançar algo que não foi registrado pelo Caixa do Dia (como uma transferência, saldo inicial de mês ou estorno), clique em <strong>"+ Lançamento"</strong> e preencha os campos.</p>
+
+  <div class="box box-info">
+    <div class="box-titulo">ℹ Este é o dado que vai para o BPO</div>
+    <p>O Fluxo de Caixa é a base de dados que o analista BPO usa para montar o DRE gerencial e o relatório mensal. Quanto mais completo e preciso, melhor a análise.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 12 — FECHAMENTO DO DIA                   -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap12">
+  <div class="cap-header">
+    <div class="cap-num">12</div>
+    <div><div class="cap-titulo">Fechamento do Dia</div><div class="cap-sub">Relatório diário e exportação em PDF</div></div>
+  </div>
+
+  <p>O <strong>Fechamento do Dia</strong> é um resumo automático de tudo que aconteceu hoje. Deve ser conferido no final de cada dia de trabalho.</p>
+
+  <h3>O que aparece no fechamento</h3>
+  <ul>
+    <li>📊 KPIs do dia: entradas, saídas e saldo total em caixa</li>
+    <li>📋 Lista de todos os lançamentos do dia</li>
+    <li>💰 Posição financeira: saldo + a receber de pacientes − contas pendentes</li>
+    <li>📂 Breakdown por categoria (consultas, fixos, variáveis, etc.)</li>
+    <li>📝 Campo de observações para anotar pendências</li>
+  </ul>
+
+  <h3>Como exportar o fechamento em PDF</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Vá para a aba "Fechamento"</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Revise os dados do dia</strong><span>Confira se todos os lançamentos estão corretos.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Anote observações se quiser</strong><span>O campo na parte inferior aceita texto livre: pendências para amanhã, recados, etc.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "🖨 Imprimir / PDF"</strong><span>O diálogo de impressão do navegador vai abrir.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Escolha "Salvar como PDF"</strong><span>Na impressora, selecione "Microsoft Print to PDF" (Windows) ou "Salvar como PDF" (Chrome). Clique em Salvar.</span></div></div>
+  </div>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Rotina recomendada de fechamento</div>
+    <p>Todo final de expediente (ou antes de fechar o consultório):<br/>
+    1. Abra a aba Fechamento<br/>
+    2. Confira os números<br/>
+    3. Anote qualquer pendência no campo de observações<br/>
+    4. Salve o PDF com o nome da data (ex: <em>fechamento_20_07_2026.pdf</em>)<br/>
+    5. Envie para o grupo da clínica ou arquive na pasta do mês</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 13 — CONFIGURAÇÕES                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap13">
+  <div class="cap-header">
+    <div class="cap-num">13</div>
+    <div><div class="cap-titulo">Configurações</div><div class="cap-sub">Usuários, dados da clínica e backup</div></div>
+  </div>
+
+  <p>A aba <strong>⚙ Config</strong> (visível para perfil Admin) permite gerenciar usuários, atualizar os dados da clínica e fazer backup dos dados.</p>
+
+  <h3>Gerenciar usuários</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Criar novo usuário</strong><span>Clique em "+ Novo Usuário", informe o nome, o perfil (Recepção, Dentista ou Admin) e a senha.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Alterar senha</strong><span>Clique em "Alterar Senha" ao lado do usuário, informe a nova senha duas vezes e confirme.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Excluir usuário</strong><span>Clique em "✕" ao lado do usuário. O usuário Admin principal não pode ser excluído.</span></div></div>
+  </div>
+
+  <div class="box box-cuidado">
+    <div class="box-titulo">⛔ Cuidado com a senha</div>
+    <p>Se esquecer a senha do Admin, não é possível recuperar pelo sistema (os dados são locais, sem servidor). Anote a senha em local seguro.</p>
+  </div>
+
+  <h3>Dados da clínica</h3>
+  <p>Preencha o nome oficial da clínica, telefone, endereço e CNPJ. Essas informações aparecem nos relatórios gerados.</p>
+
+  <h3>Backup dos dados</h3>
+  <p>Clique em <strong>"📥 Exportar Backup JSON"</strong> para baixar um arquivo com todos os dados (pacientes, caixa, agenda, estoque). Guarde este arquivo em lugar seguro — ele pode ser usado para restaurar os dados se necessário.</p>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Quando fazer backup?</div>
+    <p>Faça backup pelo menos uma vez por semana, especialmente antes de limpar dados do mês. Salve o arquivo no Google Drive, Dropbox ou envie para o e-mail da clínica.</p>
+  </div>
+
+  <h3>Limpar dados do mês</h3>
+  <p>O botão <strong>"🗑 Limpar Dados do Mês"</strong> apaga os lançamentos de caixa e os agendamentos. Os pacientes e contas são mantidos. Use somente para iniciar um novo mês após fazer o backup.</p>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CAPÍTULO 14 — INSTALAR NO CELULAR E COMPUTADOR    -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" id="cap14">
+  <div class="cap-header">
+    <div class="cap-num">14</div>
+    <div><div class="cap-titulo">Instalar no celular e no computador</div><div class="cap-sub">Usar como aplicativo — sem App Store, sem mensalidade</div></div>
+  </div>
+
+  <p>O sistema pode ser instalado como um aplicativo no celular Android e no computador Windows, sem precisar de nenhuma loja de aplicativos e sem pagar nada.</p>
+
+  <h3>Instalar no computador (Windows)</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Abra o sistema no Chrome ou Edge</strong><span>Usando o arquivo iniciar.bat.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Procure o ícone de instalação na barra de endereço</strong><span>No Chrome: ícone de monitor com seta (⊕) no lado direito. No Edge: ícone de "+" ou "Aplicativo disponível".</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique no ícone e depois em "Instalar"</strong><span>Uma janela de confirmação aparecerá.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Pronto!</strong><span>O sistema aparece no menu Iniciar como "Clínica Bruna" e pode ser aberto como qualquer outro programa — sem precisar do iniciar.bat.</span></div></div>
+  </div>
+
+  <div class="box box-atencao">
+    <div class="box-titulo">⚠ O servidor ainda precisa estar rodando</div>
+    <p>Mesmo instalado como app, o sistema precisa que o arquivo <strong>iniciar.bat</strong> esteja aberto em uma janela (pode estar minimizada). É ele que mantém o servidor local funcionando.</p>
+  </div>
+
+  <h3>Instalar no celular Android</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Abra o Chrome no celular</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Acesse o endereço do sistema</strong><span>O computador e o celular precisam estar na mesma rede Wi-Fi. O endereço é algo como <em>http://192.168.1.10:8080/sistema_clinica_bruna.html</em> (o IP aparece na janela preta do servidor).</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Toque nos três pontos ⋮ no canto superior direito do Chrome</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Toque em "Adicionar à tela inicial"</strong><span>Ou o Chrome pode mostrar automaticamente um banner "Adicionar à tela inicial" na parte inferior.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Confirme o nome e toque em "Adicionar"</strong><span>O ícone verde com o dente aparecerá na tela inicial do celular.</span></div></div>
+  </div>
+
+  <div class="box box-dica">
+    <div class="box-titulo">💡 Funciona offline?</div>
+    <p>Após a primeira abertura, o sistema baixa todos os arquivos necessários para o celular. Se a internet cair ou o servidor for fechado acidentalmente, o sistema continua funcionando com os dados já carregados. Os dados são salvos localmente no próprio celular.</p>
+  </div>
+</div>
+<div class="sep"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- ROTINA DIÁRIA RECOMENDADA                         -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cap" style="border-left-color:var(--laranja);">
+  <div class="cap-header">
+    <div class="cap-num" style="background:linear-gradient(135deg,var(--laranja),#f39c12);">📋</div>
+    <div><div class="cap-titulo">Rotina Diária Recomendada</div><div class="cap-sub">O passo a passo ideal para cada dia de trabalho</div></div>
+  </div>
+
+  <h3>🌅 Manhã — Antes dos atendimentos</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Abra o sistema e faça login</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Verifique os alertas no Caixa do Dia</strong><span>Pacientes atrasados? Contas vencendo hoje? Materiais em falta?</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Abra a aba Agenda e veja os pacientes do dia</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Envie lembretes de WhatsApp</strong><span>Para todos que têm consulta hoje e tiveram número de celular cadastrado.</span></div></div>
+  </div>
+
+  <h3>☀ Durante o dia — A cada atendimento</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Registre a consulta no Caixa do Dia imediatamente após o atendimento</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Se recebeu parcela de paciente antigo, use "+ Receber Pagamento" na aba Pacientes</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Se pagou alguma conta, marque como paga em "Contas a Pagar"</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Atualize a agenda quando o paciente confirmar ou cancelar</strong></div></div>
+  </div>
+
+  <h3>🌇 Final do dia — Fechamento</h3>
+  <div class="passos">
+    <div class="passo"><div class="passo-txt"><strong>Abra a aba Fechamento e confira os números</strong></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Anote qualquer observação importante</strong><span>Pendências, recados para amanhã, pacientes a ligar.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Exporte o PDF do fechamento</strong><span>Salve na pasta do mês ou envie para o WhatsApp da clínica.</span></div></div>
+    <div class="passo"><div class="passo-txt"><strong>Clique em "Sair" no sistema</strong><span>Para encerrar a sessão com segurança.</span></div></div>
+  </div>
+</div>
+
+</div><!-- /conteudo -->
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- RODAPÉ                                             -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="rodape">
+  <div style="font-size:36px;margin-bottom:12px;">🦷</div>
+  <p><strong>Clínica Odontológica Dra. Bruna</strong> &nbsp;·&nbsp; Nova Iguaçu, RJ</p>
+  <p style="margin-top:6px;">Sistema desenvolvido com <strong>BPO Financeiro</strong> &nbsp;·&nbsp; 2026</p>
+  <p style="margin-top:16px;font-size:12px;opacity:.5;">Este documento é de uso exclusivo da equipe da Clínica Dra. Bruna</p>
+</div>
+
+<script>
+  // Botão flutuante de imprimir
+  const fab = document.createElement('button');
+  fab.innerHTML = '🖨 Imprimir Apostila';
+  fab.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1a6b4a;color:#fff;border:none;border-radius:50px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:999;transition:all .2s;';
+  fab.onmouseover = () => fab.style.transform = 'translateY(-2px)';
+  fab.onmouseout  = () => fab.style.transform = 'translateY(0)';
+  fab.onclick = () => window.print();
+  document.body.appendChild(fab);
+</script>
+</body>
+</html>

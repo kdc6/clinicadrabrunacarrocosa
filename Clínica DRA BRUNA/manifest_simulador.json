@@ -1,0 +1,17 @@
+{
+  "name": "BPO Financeiro — Simulador",
+  "short_name": "BPO Simulador",
+  "description": "Simulador de análise financeira BPO para clínicas odontológicas",
+  "start_url": "/simulador_bpo_bruna.html",
+  "display": "standalone",
+  "orientation": "landscape-primary",
+  "background_color": "#eef2f7",
+  "theme_color": "#1a5f8a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon_simulador.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon_simulador.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "categories": ["finance", "business"],
+  "prefer_related_applications": false
+}
